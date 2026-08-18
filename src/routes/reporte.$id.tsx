@@ -318,21 +318,11 @@ function Paso1({
     toast.success("Registro creado localmente");
   };
 
-  const InlineNuevo = ({ tipo, l1, l2 }: { tipo: "cliente" | "area" | "equipo"; l1: string; l2: string }) =>
+  const inline = (tipo: "cliente" | "area" | "equipo", l1: string, l2: string) =>
     nuevo === tipo ? (
-      <div className="mt-2 space-y-2 rounded-lg border border-primary/40 bg-secondary/60 p-3">
-        <Input placeholder={l1} value={form.a} onChange={(e) => setForm({ ...form, a: e.target.value })} />
-        {l2 && <Input placeholder={l2} value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />}
-        <div className="flex gap-2">
-          <Button size="sm" onClick={crear}>
-            <Check className="mr-1 size-4" /> Guardar
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setNuevo(null)}>
-            Cancelar
-          </Button>
-        </div>
-      </div>
+      <InlineNuevo l1={l1} l2={l2} form={form} setForm={setForm} onCrear={crear} onCancelar={() => setNuevo(null)} />
     ) : null;
+
 
   return (
     <div className="space-y-4">
