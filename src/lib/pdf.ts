@@ -1,0 +1,199 @@
+import { jsPDF } from "jspdf";
+import { CHECKLIST_ITEMS, ESTADOS_FINALES, SECCION3_ITEMS, SERVICIOS, type Reporte } from "./types";
+
+const M = 14;
+
+function slug(s: string) {
+  return (s || "EQUIPO")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "_")
+    .replace(/^_|_$/g, "")
+    .slice(0, 40);
+}
+
+export function nombreArchivo(r: Reporte) {
+  const num = String(r.numero_secuencial ?? 0).padStart(5, "0");
+  return `REPORTE_${num}_${slug(r.equipo_descripcion)}.pdf`;
+}
+
+export function generarPDF(r: Reporte, ctx: { cliente?: string; area?: string }) {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const W = doc.internal.pageSize.getWidth();
+  let y = M;
+
+  const nl = (h = 6) => {
+    y += h;
+    if (y > 275) {
+      doc.addPage();
+      y = M;
+    }
+  };
+  const title = (t: string) => {
+    nl(4);
+    doc.setFillColor(26, 54, 93);
+    doc.rect(M, y - 4, W - M * 2, 7, "F");
+    doc.setTextColor(255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text(t, M + 2, y + 1);
+    doc.setTextColor(30);
+    doc.setFont("helvetica", "normal");
+    nl(8);
+  };
+  const row = (label: string, value: string) => {
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "bold");
+    doc.text(`${label}:`, M, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(doc.splitTextToSize(value || "-", W - M * 2 - 45), M + 45, y);
+    nl(5.5);
+  };
+
+  doc.setFillColor(0, 87, 184);
+  doc.rect(0, 0, W, 22, "F");
+  doc.setTextColor(255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(15);
+  doc.text("TÍO BIOMÉDICO", M, 10);
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  doc.text("Reporte de Mantenimiento de Equipo Biomédico", M, 16);
+  doc.setFontSize(11);
+  doc.text(`N° ${String(r.numero_secuencial ?? 0).padStart(5, "0")}`, W - M, 12, { align: "right" });
+  doc.setTextColor(30);
+  y = 30;
+
+  title("1. DATOS GENERALES");
+  row("Cliente", ctx.cliente ?? "");
+  row("Área", ctx.area ?? "");
+  row("Ciudad", r.ciudad);
+  row("Responsable del equipo", r.responsable_equipo);
+  row("Fecha de ejecución", r.fecha_ejecucion);
+  row("Servicio", SERVICIOS.find((s) => s.value === r.servicio_por)?.label ?? r.servicio_por);
+  row("Cobertura", r.tipo_servicio);
+  row("Equipo", r.equipo_descripcion);
+  row("Marca / Modelo", `${r.equipo_marca} / ${r.equipo_modelo}`);
+  row("Serie / Activo fijo", `${r.equipo_serie} / ${r.equipo_activo_fijo}`);
+  row("Periodicidad", `${r.periodicidad_meses} meses`);
+
+  title("2. MEDICIÓN DE VOLTAJES");
+  const nombres: Record<string, string> = {
+    fase_neutro: "Fase - Neutro",
+    fase_tierra: "Fase - Tierra",
+    neutro_tierra: "Neutro - Tierra",
+  };
+  r.voltajes.forEach((v) => row(nombres[v.tipo]!, `${v.valor || "-"}  ${v.observacion ? "| " + v.observacion : ""}`));
+
+  title("3. REVISIÓN GENERAL");
+  doc.setFontSize(9);
+  r.actividades.forEach((a) => {
+    const txt = CHECKLIST_ITEMS.find((i) => i.n === a.numero_actividad)?.texto ?? "";
+    doc.text(`${a.numero_actividad}. ${txt}`, M, y);
+    doc.setFont("helvetica", "bold");
+    doc.text(a.resultado ?? "-", W - M, y, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    nl(5);
+    if (a.observacion) {
+      doc.setTextColor(95, 108, 123);
+      doc.text(doc.splitTextToSize(`Obs: ${a.observacion}`, W - M * 2 - 6), M + 6, y);
+      doc.setTextColor(30);
+      nl(5);
+    }
+  });
+
+  if (r.seccion3_aplica) {
+    title("4. SOFTWARE Y ACCESORIOS");
+    r.seccion3.forEach((s) => {
+      const txt = SECCION3_ITEMS.find((i) => i.n === s.numero_actividad)?.texto ?? "";
+      doc.setFontSize(9);
+      doc.text(`${s.numero_actividad}. ${txt}`, M, y);
+      doc.setFont("helvetica", "bold");
+      doc.text(s.respuesta ?? "-", W - M, y, { align: "right" });
+      doc.setFont("helvetica", "normal");
+      nl(5);
+      if (s.detalle) {
+        doc.text(doc.splitTextToSize(`Detalle: ${s.detalle}`, W - M * 2 - 6), M + 6, y);
+        nl(5);
+      }
+    });
+  }
+
+  title("5. TRABAJO REALIZADO Y ESTADO FINAL");
+  row("Estado final", ESTADOS_FINALES.find((e) => e.value === r.estado_final)?.label ?? "-");
+  doc.setFontSize(9);
+  doc.splitTextToSize(r.trabajo_realizado || "-", W - M * 2).forEach((line: string) => {
+    doc.text(line, M, y);
+    nl(5);
+  });
+
+  title("6. RECOMENDACIONES E INSTRUMENTACIÓN");
+  doc.setFontSize(9);
+  doc.splitTextToSize(r.recomendaciones || "-", W - M * 2).forEach((line: string) => {
+    doc.text(line, M, y);
+    nl(5);
+  });
+  nl(2);
+  r.herramientas.forEach((h) => {
+    doc.text(`• ${h.nombre} ${h.marca} ${h.modelo} ${h.serie} ${h.observacion}`.trim(), M, y);
+    nl(5);
+  });
+
+  if (r.fotografias.length) {
+    doc.addPage();
+    y = M;
+    title("7. MEMORIA FOTOGRÁFICA");
+    let x = M;
+    const w = (W - M * 2 - 6) / 2;
+    r.fotografias.forEach((f, i) => {
+      if (y > 220) {
+        doc.addPage();
+        y = M;
+        x = M;
+      }
+      try {
+        doc.addImage(f.dataUrl, "JPEG", x, y, w, w * 0.72);
+      } catch {
+        /* imagen inválida */
+      }
+      doc.setFontSize(8);
+      doc.text(doc.splitTextToSize(`Figura ${i + 1}. ${f.leyenda}`, w), x, y + w * 0.72 + 4);
+      if (i % 2 === 0) {
+        x = M + w + 6;
+      } else {
+        x = M;
+        y += w * 0.72 + 14;
+      }
+    });
+    y += w * 0.72 + 14;
+  }
+
+  doc.addPage();
+  y = M;
+  title("8. FIRMAS");
+  let fx = M;
+  r.firmantes.forEach((f, i) => {
+    if (f.firma_imagen_url) {
+      try {
+        doc.addImage(f.firma_imagen_url, "PNG", fx, y, 70, 25);
+      } catch {
+        /* firma inválida */
+      }
+    }
+    doc.line(fx, y + 27, fx + 70, y + 27);
+    doc.setFontSize(9);
+    doc.text(f.nombre_completo || "-", fx, y + 32);
+    doc.setFontSize(8);
+    doc.setTextColor(95, 108, 123);
+    doc.text(f.cargo || "-", fx, y + 36);
+    doc.setTextColor(30);
+    if (i % 2 === 0) fx = M + 90;
+    else {
+      fx = M;
+      y += 46;
+    }
+  });
+
+  doc.save(nombreArchivo(r));
+}
