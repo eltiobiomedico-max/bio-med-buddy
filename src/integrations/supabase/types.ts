@@ -248,6 +248,7 @@ export type Database = {
       firmantes: {
         Row: {
           cargo: string
+          cedula: string | null
           firma_imagen_url: string
           firmado_en: string | null
           id: string
@@ -257,6 +258,7 @@ export type Database = {
         }
         Insert: {
           cargo: string
+          cedula?: string | null
           firma_imagen_url: string
           firmado_en?: string | null
           id?: string
@@ -266,6 +268,7 @@ export type Database = {
         }
         Update: {
           cargo?: string
+          cedula?: string | null
           firma_imagen_url?: string
           firmado_en?: string | null
           id?: string
@@ -358,6 +361,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      perfiles: {
+        Row: {
+          cedula: string | null
+          creado_en: string | null
+          id: string
+          nombre_completo: string
+          rol: Database["public"]["Enums"]["usuario_rol"]
+        }
+        Insert: {
+          cedula?: string | null
+          creado_en?: string | null
+          id: string
+          nombre_completo: string
+          rol?: Database["public"]["Enums"]["usuario_rol"]
+        }
+        Update: {
+          cedula?: string | null
+          creado_en?: string | null
+          id?: string
+          nombre_completo?: string
+          rol?: Database["public"]["Enums"]["usuario_rol"]
+        }
+        Relationships: []
       }
       reportes: {
         Row: {
@@ -463,6 +490,13 @@ export type Database = {
             referencedRelation: "equipos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reportes_equipo_id_fkey"
+            columns: ["equipo_id"]
+            isOneToOne: false
+            referencedRelation: "vista_alarmas_mantenimiento"
+            referencedColumns: ["equipo_id"]
+          },
         ]
       }
       seccion3_respuestas: {
@@ -531,7 +565,21 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      vista_alarmas_mantenimiento: {
+        Row: {
+          cliente_nombre: string | null
+          dias_restantes: number | null
+          equipo_id: string | null
+          equipo_nombre: string | null
+          estado_alarma: string | null
+          fecha_proximo_mantenimiento: string | null
+          fecha_ultimo_mantenimiento: string | null
+          marca: string | null
+          modelo: string | null
+          serie: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       asignar_numero_reporte: {
@@ -556,8 +604,8 @@ export type Database = {
         | "FINALIZADO"
         | "ERROR_SYNC"
       origen_registro: "admin" | "campo"
-      respuesta_si_no: "SI" | "NO"
-      resultado_actividad: "OK" | "FALLA"
+      respuesta_si_no: "SI" | "NO" | "NA"
+      resultado_actividad: "OK" | "FALLA" | "NA"
       servicio_tipo: "MP" | "MC" | "VT"
       tipo_firmante:
         | "tecnico_principal"
@@ -565,6 +613,7 @@ export type Database = {
         | "representante_1"
         | "representante_2"
       tipo_voltaje: "fase_neutro" | "fase_tierra" | "neutro_tierra"
+      usuario_rol: "ADMIN" | "TECNICO"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -710,8 +759,8 @@ export const Constants = {
         "ERROR_SYNC",
       ],
       origen_registro: ["admin", "campo"],
-      respuesta_si_no: ["SI", "NO"],
-      resultado_actividad: ["OK", "FALLA"],
+      respuesta_si_no: ["SI", "NO", "NA"],
+      resultado_actividad: ["OK", "FALLA", "NA"],
       servicio_tipo: ["MP", "MC", "VT"],
       tipo_firmante: [
         "tecnico_principal",
@@ -720,6 +769,7 @@ export const Constants = {
         "representante_2",
       ],
       tipo_voltaje: ["fase_neutro", "fase_tierra", "neutro_tierra"],
+      usuario_rol: ["ADMIN", "TECNICO"],
     },
   },
 } as const
