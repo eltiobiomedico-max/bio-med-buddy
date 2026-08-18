@@ -267,6 +267,46 @@ function WizardPage() {
 
 type P = { r: Reporte; update: (p: Partial<Reporte>) => void };
 
+type NuevoForm = { a: string; b: string };
+
+function InlineNuevo({
+  l1,
+  l2,
+  form,
+  setForm,
+  onCrear,
+  onCancelar,
+}: {
+  l1: string;
+  l2: string;
+  form: NuevoForm;
+  setForm: React.Dispatch<React.SetStateAction<NuevoForm>>;
+  onCrear: () => void;
+  onCancelar: () => void;
+}) {
+  return (
+    <div className="mt-2 space-y-2 rounded-lg border border-primary/40 bg-secondary/60 p-3">
+      <Input
+        autoFocus
+        placeholder={l1}
+        value={form.a}
+        onChange={(e) => setForm((f) => ({ ...f, a: e.target.value }))}
+      />
+      {l2 && (
+        <Input placeholder={l2} value={form.b} onChange={(e) => setForm((f) => ({ ...f, b: e.target.value }))} />
+      )}
+      <div className="flex gap-2">
+        <Button size="sm" onClick={onCrear}>
+          <Check className="mr-1 size-4" /> Guardar
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onCancelar}>
+          Cancelar
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function Paso1({
   r,
   update,
@@ -318,21 +358,11 @@ function Paso1({
     toast.success("Registro creado localmente");
   };
 
-  const InlineNuevo = ({ tipo, l1, l2 }: { tipo: "cliente" | "area" | "equipo"; l1: string; l2: string }) =>
+  const inline = (tipo: "cliente" | "area" | "equipo", l1: string, l2: string) =>
     nuevo === tipo ? (
-      <div className="mt-2 space-y-2 rounded-lg border border-primary/40 bg-secondary/60 p-3">
-        <Input placeholder={l1} value={form.a} onChange={(e) => setForm({ ...form, a: e.target.value })} />
-        {l2 && <Input placeholder={l2} value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />}
-        <div className="flex gap-2">
-          <Button size="sm" onClick={crear}>
-            <Check className="mr-1 size-4" /> Guardar
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setNuevo(null)}>
-            Cancelar
-          </Button>
-        </div>
-      </div>
+      <InlineNuevo l1={l1} l2={l2} form={form} setForm={setForm} onCrear={crear} onCancelar={() => setNuevo(null)} />
     ) : null;
+
 
   return (
     <div className="space-y-4">
@@ -356,7 +386,7 @@ function Paso1({
           <Button variant="link" size="sm" className="h-auto p-0 text-primary" onClick={() => setNuevo("cliente")}>
             <Plus className="mr-1 size-3.5" /> Crear Cliente
           </Button>
-          <InlineNuevo tipo="cliente" l1="Razón social" l2="RUC / Cédula" />
+          {inline("cliente", "Razón social", "RUC / Cédula")}
         </Field>
 
         <Field label="Área">
@@ -375,7 +405,7 @@ function Paso1({
           <Button variant="link" size="sm" className="h-auto p-0 text-primary" onClick={() => setNuevo("area")}>
             <Plus className="mr-1 size-3.5" /> Crear Área
           </Button>
-          <InlineNuevo tipo="area" l1="Nombre del área" l2="" />
+          {inline("area", "Nombre del área", "")}
         </Field>
 
         <Field label="Equipo">
@@ -408,7 +438,7 @@ function Paso1({
           <Button variant="link" size="sm" className="h-auto p-0 text-primary" onClick={() => setNuevo("equipo")}>
             <Plus className="mr-1 size-3.5" /> Registrar Equipo
           </Button>
-          <InlineNuevo tipo="equipo" l1="Descripción del equipo" l2="Marca" />
+          {inline("equipo", "Descripción del equipo", "Marca")}
         </Field>
       </Section>
 
