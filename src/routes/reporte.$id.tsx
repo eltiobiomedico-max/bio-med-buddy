@@ -285,19 +285,19 @@ function Paso1({
 
   const crear = async () => {
     if (nuevo === "cliente") {
-      if (!form.a) return toast.error("Razón social requerida");
+      if (!form.a) { toast.error("Razón social requerida"); return; }
       const c: Cliente = { id: uid(), razon_social: form.a, ruc_cedula: form.b || "N/A", _dirty: true };
       await dbClientes.save(c);
       update({ cliente_id: c.id, area_id: null, equipo_id: null });
     }
     if (nuevo === "area") {
-      if (!r.cliente_id) return toast.error("Selecciona un cliente primero");
+      if (!r.cliente_id) { toast.error("Selecciona un cliente primero"); return; }
       const a: Area = { id: uid(), cliente_id: r.cliente_id, nombre: form.a, _dirty: true };
       await dbAreas.save(a);
       update({ area_id: a.id, equipo_id: null });
     }
     if (nuevo === "equipo") {
-      if (!r.area_id || !r.cliente_id) return toast.error("Selecciona cliente y área primero");
+      if (!r.area_id || !r.cliente_id) { toast.error("Selecciona cliente y área primero"); return; }
       const e: Equipo = {
         id: uid(),
         cliente_id: r.cliente_id,
@@ -728,7 +728,7 @@ function Paso7({ r, update }: P) {
   const onFiles = async (files: FileList | null) => {
     if (!files) return;
     const espacio = 8 - r.fotografias.length;
-    if (espacio <= 0) return toast.error("Máximo 8 fotografías");
+    if (espacio <= 0) { toast.error("Máximo 8 fotografías"); return; }
     const nuevas = [];
     for (const f of Array.from(files).slice(0, espacio)) {
       nuevas.push({ id: uid(), orden: 0, leyenda: "", dataUrl: await comprimir(f) });
