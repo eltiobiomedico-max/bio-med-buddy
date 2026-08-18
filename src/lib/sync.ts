@@ -178,8 +178,8 @@ async function pushReporte(r: Reporte) {
       await supabase
         .from("equipos")
         .update({
-          fecha_ultimo_mantenimiento: eq.fecha_ultimo_mantenimiento,
-          fecha_proximo_mantenimiento: eq.fecha_proximo_mantenimiento,
+          fecha_ultimo_mantenimiento: eq.fecha_ultimo_mantenimiento ?? null,
+          fecha_proximo_mantenimiento: eq.fecha_proximo_mantenimiento ?? null,
           estado_actual: eq.estado_actual,
           periodicidad_sugerida_meses: eq.periodicidad_sugerida_meses,
         })
