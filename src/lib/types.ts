@@ -97,13 +97,13 @@ export interface Voltaje {
 
 export interface ActividadChecklist {
   numero_actividad: number;
-  resultado: "OK" | "FALLA" | null;
+  resultado: "OK" | "FALLA" | "NA" | null;
   observacion: string;
 }
 
 export interface Seccion3Respuesta {
   numero_actividad: number;
-  respuesta: "SI" | "NO" | null;
+  respuesta: "SI" | "NO" | "NA" | null;
   detalle: string;
 }
 
@@ -127,11 +127,13 @@ export interface Firmante {
   tipo: "tecnico_principal" | "tecnico_apoyo" | "representante_1" | "representante_2";
   nombre_completo: string;
   cargo: string;
+  cedula: string;
   firma_imagen_url: string;
 }
 
 export interface Reporte {
   id: string;
+  tecnico_id?: string | null;
   numero_secuencial: number | null;
   estado: EstadoReporte;
   cliente_id: string | null;
@@ -208,6 +210,30 @@ export function nuevoReporte(id: string): Reporte {
     creado_en: now,
     actualizado_en: now,
   };
+}
+
+export type NivelAlerta = "VENCIDO" | "CRITICO" | "PROXIMO" | "AL_DIA";
+
+export const ALERTA_META: Record<NivelAlerta, { label: string; clase: string }> = {
+  VENCIDO: { label: "VENCIDO", clase: "bg-destructive text-destructive-foreground" },
+  CRITICO: { label: "CRÍTICO", clase: "bg-orange-500 text-white" },
+  PROXIMO: { label: "PRÓXIMO", clase: "bg-warning text-warning-foreground" },
+  AL_DIA: { label: "AL DÍA", clase: "bg-success text-success-foreground" },
+};
+
+export function diasRestantes(fechaISO: string): number {
+  const hoy = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00").getTime();
+  const f = new Date(fechaISO + "T00:00:00").getTime();
+  return Math.round((f - hoy) / 86400000);
+}
+
+export function nivelAlerta(fechaISO: string | null | undefined): NivelAlerta | null {
+  if (!fechaISO) return null;
+  const d = diasRestantes(fechaISO);
+  if (d < 0) return "VENCIDO";
+  if (d <= 15) return "CRITICO";
+  if (d <= 30) return "PROXIMO";
+  return "AL_DIA";
 }
 
 export function addMonths(iso: string, months: number): string {
