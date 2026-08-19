@@ -166,8 +166,14 @@ function WizardPage() {
     if (!r.trabajo_realizado) faltantes.push("Trabajo realizado");
     if (r.fotografias.length < 4) faltantes.push("Mínimo 4 fotografías");
     if (r.fotografias.some((f) => !f.leyenda)) faltantes.push("Leyenda en todas las fotos");
-    if (!r.firmantes.some((f) => f.tipo === "tecnico_principal" && f.firma_imagen_url))
-      faltantes.push("Firma del técnico principal");
+    for (const req of [
+      { tipo: "tecnico_principal", label: "Técnico 1" },
+      { tipo: "representante_1", label: "Representante del establecimiento 1" },
+    ] as const) {
+      const f = r.firmantes.find((x) => x.tipo === req.tipo);
+      if (!f || !f.nombre_completo || !f.cargo || !f.cedula || !f.firma_imagen_url)
+        faltantes.push(`${req.label}: nombre, cargo, cédula y firma`);
+    }
     if (faltantes.length) {
       toast.error(`Faltan campos obligatorios: ${faltantes.join(", ")}`);
       return;
@@ -581,7 +587,7 @@ function Paso3({ r, update }: P) {
             {CHECKLIST_ITEMS.find((c) => c.n === a.numero_actividad)?.texto}
           </p>
           <div className="flex gap-2">
-            {(["OK", "FALLA"] as const).map((op) => (
+            {(["OK", "FALLA", "NA"] as const).map((op) => (
               <Button
                 key={op}
                 size="sm"
@@ -590,6 +596,7 @@ function Paso3({ r, update }: P) {
                   "flex-1",
                   a.resultado === op && op === "OK" && "bg-success text-success-foreground hover:bg-success/90",
                   a.resultado === op && op === "FALLA" && "bg-destructive hover:bg-destructive/90",
+                  a.resultado === op && op === "NA" && "bg-muted-foreground hover:bg-muted-foreground/90",
                 )}
                 onClick={() => {
                   const arr = [...r.actividades];
@@ -597,7 +604,7 @@ function Paso3({ r, update }: P) {
                   update({ actividades: arr });
                 }}
               >
-                {op}
+                {op === "NA" ? "N/A" : op}
               </Button>
             ))}
           </div>
@@ -634,7 +641,7 @@ function Paso4({ r, update }: P) {
               {SECCION3_ITEMS.find((c) => c.n === s.numero_actividad)?.texto}
             </p>
             <div className="flex gap-2">
-              {(["SI", "NO"] as const).map((op) => (
+              {(["SI", "NO", "NA"] as const).map((op) => (
                 <Button
                   key={op}
                   size="sm"
@@ -646,7 +653,7 @@ function Paso4({ r, update }: P) {
                     update({ seccion3: arr });
                   }}
                 >
-                  {op}
+                  {op === "NA" ? "N/A" : op}
                 </Button>
               ))}
             </div>
@@ -828,35 +835,27 @@ function Paso7({ r, update }: P) {
   );
 }
 
-const FIRMANTES: { tipo: Firmante["tipo"]; label: string }[] = [
-  { tipo: "tecnico_principal", label: "Técnico principal" },
-  { tipo: "tecnico_apoyo", label: "Técnico de apoyo" },
-  { tipo: "representante_1", label: "Representante del establecimiento 1" },
-  { tipo: "representante_2", label: "Representante del establecimiento 2" },
+const FIRMANTES: { tipo: Firmante["tipo"]; label: string; obligatorio: boolean }[] = [
+  { tipo: "tecnico_principal", label: "Técnico 1", obligatorio: true },
+  { tipo: "tecnico_apoyo", label: "Técnico 2 (opcional)", obligatorio: false },
+  { tipo: "representante_1", label: "Representante del establecimiento 1", obligatorio: true },
+  { tipo: "representante_2", label: "Representante del establecimiento 2 (opcional)", obligatorio: false },
 ];
 
 function Paso8({ r, update }: P) {
-  const get = (tipo: Firmante["tipo"]) =>
-    r.firmantes.find((f) => f.tipo === tipo) ?? { tipo, nombre_completo: "", cargo: "", firma_imagen_url: "" };
+  const get = (tipo: Firmante["tipo"]): Firmante =>
+    r.firmantes.find((f) => f.tipo === tipo) ?? {
+      tipo,
+      nombre_completo: "",
+      cargo: "",
+      cedula: "",
+      firma_imagen_url: "",
+    };
 
   const set = (tipo: Firmante["tipo"], patch: Partial<Firmante>) => {
-    const actual = get(tipo);
-    const next = { ...actual, ...patch };
-    const rest = r.firmantes.filter((f) => f.tipo !== tipo);
-    update({ firmantes: [...rest, next] });
+    const next: Firmante = { ...get(tipo), ...patch };
+    update({ firmantes: [...r.firmantes.filter((f) => f.tipo !== tipo), next] });
   };
-
-  useEffect(() => {
-    if (!r.firmantes.some((f) => f.tipo === "tecnico_principal")) {
-      update({
-        firmantes: [
-          ...r.firmantes,
-          { tipo: "tecnico_principal", nombre_completo: "Técnico Tío Biomédico", cargo: "Técnico biomédico", firma_imagen_url: "" },
-        ],
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <div className="space-y-4">
@@ -864,13 +863,25 @@ function Paso8({ r, update }: P) {
         const val = get(f.tipo);
         return (
           <Section key={f.tipo} title={f.label}>
-            <Input
-              placeholder="Nombre completo"
-              value={val.nombre_completo}
-              onChange={(e) => set(f.tipo, { nombre_completo: e.target.value })}
-            />
-            <Input placeholder="Cargo" value={val.cargo} onChange={(e) => set(f.tipo, { cargo: e.target.value })} />
-            <SignaturePad value={val.firma_imagen_url} onChange={(d) => set(f.tipo, { firma_imagen_url: d })} />
+            <Field label={`Nombre y apellido${f.obligatorio ? " *" : ""}`}>
+              <Input
+                value={val.nombre_completo}
+                onChange={(e) => set(f.tipo, { nombre_completo: e.target.value })}
+              />
+            </Field>
+            <Field label={`Cargo${f.obligatorio ? " *" : ""}`}>
+              <Input value={val.cargo} onChange={(e) => set(f.tipo, { cargo: e.target.value })} />
+            </Field>
+            <Field label={`Número de cédula${f.obligatorio ? " *" : ""}`}>
+              <Input
+                inputMode="numeric"
+                value={val.cedula}
+                onChange={(e) => set(f.tipo, { cedula: e.target.value })}
+              />
+            </Field>
+            <Field label={`Firma${f.obligatorio ? " *" : ""}`}>
+              <SignaturePad value={val.firma_imagen_url} onChange={(d) => set(f.tipo, { firma_imagen_url: d })} />
+            </Field>
           </Section>
         );
       })}
