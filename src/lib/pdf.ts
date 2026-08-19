@@ -13,9 +13,24 @@ function slug(s: string) {
     .slice(0, 40);
 }
 
+function pascal(s: string) {
+  return (s || "Equipo")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 ]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join("")
+    .slice(0, 40);
+}
+
+export function numeroReporte(r: Reporte) {
+  return String(r.numero_secuencial ?? 0).padStart(3, "0");
+}
+
 export function nombreArchivo(r: Reporte) {
-  const num = String(r.numero_secuencial ?? 0).padStart(5, "0");
-  return `REPORTE_${num}_${slug(r.equipo_descripcion)}.pdf`;
+  return `Rep_${numeroReporte(r)}_${pascal(r.equipo_descripcion)}.pdf`;
 }
 
 export function generarPDF(r: Reporte, ctx: { cliente?: string; area?: string }) {
@@ -61,7 +76,7 @@ export function generarPDF(r: Reporte, ctx: { cliente?: string; area?: string })
   doc.setFont("helvetica", "normal");
   doc.text("Reporte de Mantenimiento de Equipo Biomédico", M, 16);
   doc.setFontSize(11);
-  doc.text(`N° ${String(r.numero_secuencial ?? 0).padStart(5, "0")}`, W - M, 12, { align: "right" });
+  doc.text(`Reporte Nro ${numeroReporte(r)}`, W - M, 12, { align: "right" });
   doc.setTextColor(30);
   y = 30;
 
@@ -144,29 +159,44 @@ export function generarPDF(r: Reporte, ctx: { cliente?: string; area?: string })
     doc.addPage();
     y = M;
     title("7. MEMORIA FOTOGRÁFICA");
+    const colW = (W - M * 2 - 6) / 2;
+    const MAX_H = 60; // 6 cm
     let x = M;
-    const w = (W - M * 2 - 6) / 2;
+    let filaAlto = 0;
     r.fotografias.forEach((f, i) => {
-      if (y > 220) {
+      let dw = colW;
+      let dh = MAX_H;
+      try {
+        const props = doc.getImageProperties(f.dataUrl);
+        const scale = Math.min(colW / props.width, MAX_H / props.height);
+        dw = props.width * scale;
+        dh = props.height * scale;
+      } catch {
+        /* imagen inválida */
+      }
+      if (y + dh + 12 > 280) {
         doc.addPage();
         y = M;
         x = M;
+        filaAlto = 0;
       }
       try {
-        doc.addImage(f.dataUrl, "JPEG", x, y, w, w * 0.72);
+        doc.addImage(f.dataUrl, "JPEG", x + (colW - dw) / 2, y, dw, dh);
       } catch {
         /* imagen inválida */
       }
       doc.setFontSize(8);
-      doc.text(doc.splitTextToSize(`Figura ${i + 1}. ${f.leyenda}`, w), x, y + w * 0.72 + 4);
+      doc.text(doc.splitTextToSize(`Figura ${i + 1}. ${f.leyenda}`, colW), x, y + dh + 4);
+      filaAlto = Math.max(filaAlto, dh);
       if (i % 2 === 0) {
-        x = M + w + 6;
+        x = M + colW + 6;
       } else {
         x = M;
-        y += w * 0.72 + 14;
+        y += filaAlto + 14;
+        filaAlto = 0;
       }
     });
-    y += w * 0.72 + 14;
+    if (filaAlto) y += filaAlto + 14;
   }
 
   doc.addPage();
@@ -187,11 +217,12 @@ export function generarPDF(r: Reporte, ctx: { cliente?: string; area?: string })
     doc.setFontSize(8);
     doc.setTextColor(95, 108, 123);
     doc.text(f.cargo || "-", fx, y + 36);
+    doc.text(`C.I. ${f.cedula || "-"}`, fx, y + 40);
     doc.setTextColor(30);
     if (i % 2 === 0) fx = M + 90;
     else {
       fx = M;
-      y += 46;
+      y += 50;
     }
   });
 
