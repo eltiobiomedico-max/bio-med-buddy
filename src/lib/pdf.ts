@@ -3,15 +3,6 @@ import { CHECKLIST_ITEMS, ESTADOS_FINALES, SECCION3_ITEMS, SERVICIOS, type Repor
 
 const M = 14;
 
-function slug(s: string) {
-  return (s || "EQUIPO")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, "_")
-    .replace(/^_|_$/g, "")
-    .slice(0, 40);
-}
 
 function pascal(s: string) {
   return (s || "Equipo")
