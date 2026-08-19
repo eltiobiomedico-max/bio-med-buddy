@@ -179,7 +179,9 @@ function WizardPage() {
       return;
     }
 
-    const numero = r.numero_secuencial ?? Math.floor(Date.now() / 1000) % 100000;
+    const todos = await dbReportes.all();
+    const maxNum = todos.reduce((m, x) => Math.max(m, x.numero_secuencial ?? 0), 0);
+    const numero = r.numero_secuencial ?? maxNum + 1;
     const finalR: Reporte = { ...r, estado: "PENDIENTE_SYNC", numero_secuencial: numero };
     await dbReportes.save(finalR);
     setReporte(finalR);
