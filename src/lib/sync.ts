@@ -99,6 +99,7 @@ async function pushReporte(r: Reporte) {
     trabajo_realizado: r.trabajo_realizado || null,
     estado_final: r.estado_final,
     seccion3_aplica: r.seccion3_aplica,
+    tecnico_principal_id: r.tecnico_id ?? null,
     estado: "SINCRONIZADO",
   });
   if (error && !error.message.includes("duplicate")) throw error;
@@ -160,6 +161,7 @@ async function pushReporte(r: Reporte) {
         tipo: f.tipo,
         nombre_completo: f.nombre_completo,
         cargo: f.cargo,
+        cedula: f.cedula || null,
         firma_imagen_url: f.firma_imagen_url,
       })),
     );

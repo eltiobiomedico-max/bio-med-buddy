@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Activity, LayoutDashboard, RefreshCw, Wifi, WifiOff, Boxes } from "lucide-react";
+import { Activity, BellRing, LayoutDashboard, LogIn, LogOut, RefreshCw, ShieldCheck, Wifi, WifiOff, Boxes } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { cerrarSesion, useSesion } from "@/lib/auth";
 import { sincronizar } from "@/lib/sync";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ export function useOnline() {
 
 export function AppShell({ children, onSynced }: { children: ReactNode; onSynced?: () => void }) {
   const online = useOnline();
+  const { userId, nombre, rol } = useSesion();
   const [syncing, setSyncing] = useState(false);
 
   const run = async () => {
@@ -59,7 +61,9 @@ export function AppShell({ children, onSynced }: { children: ReactNode; onSynced
           </div>
           <div className="mr-auto">
             <p className="text-base font-bold leading-tight tracking-tight">Tío Biomédico</p>
-            <p className="text-[11px] opacity-80">Gestión de mantenimiento · Offline-first</p>
+            <p className="text-[11px] opacity-80">
+              {userId ? `${nombre || "Usuario"} · ${rol === "ADMIN" ? "Administrador" : "Técnico"}` : "Modo offline · sin sesión"}
+            </p>
           </div>
           <span
             className={cn(
@@ -77,6 +81,23 @@ export function AppShell({ children, onSynced }: { children: ReactNode; onSynced
           >
             <RefreshCw className={cn("size-4", syncing && "animate-spin")} />
           </button>
+          {userId ? (
+            <button
+              onClick={() => cerrarSesion()}
+              aria-label="Cerrar sesión"
+              className="rounded-full bg-primary-foreground/15 p-2 transition hover:bg-primary-foreground/25"
+            >
+              <LogOut className="size-4" />
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              aria-label="Iniciar sesión"
+              className="rounded-full bg-primary-foreground/15 p-2 transition hover:bg-primary-foreground/25"
+            >
+              <LogIn className="size-4" />
+            </Link>
+          )}
         </div>
       </header>
 
@@ -87,6 +108,8 @@ export function AppShell({ children, onSynced }: { children: ReactNode; onSynced
           {[
             { to: "/", label: "Dashboard", icon: LayoutDashboard },
             { to: "/inventario", label: "Inventario", icon: Boxes },
+            { to: "/alertas", label: "Alertas", icon: BellRing },
+            ...(rol === "ADMIN" ? [{ to: "/admin", label: "Admin", icon: ShieldCheck }] : []),
           ].map((i) => (
             <Link
               key={i.to}
