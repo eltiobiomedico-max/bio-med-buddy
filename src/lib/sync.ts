@@ -1,13 +1,16 @@
 import { supabase } from "@/integrations/supabase/client";
-import { dbAreas, dbClientes, dbEquipos, dbReportes } from "./db";
+import { dbAreas, dbCatalogo, dbClientes, dbEquipos, dbReportes } from "./db";
 import type { Reporte } from "./types";
 
 export async function pullCatalogos() {
-  const [c, a, e] = await Promise.all([
+  const [c, a, e, cat] = await Promise.all([
     supabase.from("clientes").select("*").limit(1000),
     supabase.from("areas").select("*").limit(1000),
     supabase.from("equipos").select("*").limit(1000),
+    supabase.from("catalogo_equipos").select("*").limit(1000),
   ]);
+  for (const row of cat.data ?? [])
+    await dbCatalogo.save({ id: row.id, categoria: row.categoria, nombre: row.nombre });
   for (const row of c.data ?? [])
     await dbClientes.save({
       id: row.id,
@@ -35,6 +38,8 @@ export async function pullCatalogos() {
       fecha_ultimo_mantenimiento: row.fecha_ultimo_mantenimiento,
       fecha_proximo_mantenimiento: row.fecha_proximo_mantenimiento,
       estado_actual: (row.estado_actual ?? "OPERATIVO") as never,
+      catalogo_equipo_id: row.catalogo_equipo_id,
+      es_personalizado: row.es_personalizado ?? false,
     });
 }
 
@@ -73,6 +78,8 @@ async function pushCatalogos() {
       fecha_ultimo_mantenimiento: e.fecha_ultimo_mantenimiento ?? null,
       fecha_proximo_mantenimiento: e.fecha_proximo_mantenimiento ?? null,
       estado_actual: e.estado_actual,
+      catalogo_equipo_id: e.catalogo_equipo_id ?? null,
+      es_personalizado: e.es_personalizado ?? false,
       origen: "campo",
     });
     if (!error) await dbEquipos.save({ ...e, _dirty: false });
