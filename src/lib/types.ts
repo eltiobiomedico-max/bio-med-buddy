@@ -153,6 +153,8 @@ export interface Reporte {
   ciudad: string;
   responsable_equipo: string;
   equipo_descripcion: string;
+  equipo_catalogo_id?: string | null;
+  equipo_es_personalizado?: boolean;
   equipo_marca: string;
   equipo_modelo: string;
   equipo_serie: string;
