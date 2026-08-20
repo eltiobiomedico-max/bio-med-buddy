@@ -73,11 +73,19 @@ export interface Area {
   _dirty?: boolean;
 }
 
+export interface CatalogoEquipo {
+  id: string;
+  categoria: string;
+  nombre: string;
+}
+
 export interface Equipo {
   id: string;
   cliente_id: string;
   area_id: string;
   descripcion: string;
+  catalogo_equipo_id?: string | null;
+  es_personalizado?: boolean;
   marca?: string;
   modelo?: string;
   serie?: string;
@@ -145,6 +153,8 @@ export interface Reporte {
   ciudad: string;
   responsable_equipo: string;
   equipo_descripcion: string;
+  equipo_catalogo_id?: string | null;
+  equipo_es_personalizado?: boolean;
   equipo_marca: string;
   equipo_modelo: string;
   equipo_serie: string;
