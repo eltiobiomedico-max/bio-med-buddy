@@ -81,6 +81,27 @@ export type Database = {
           },
         ]
       }
+      catalogo_equipos: {
+        Row: {
+          categoria: string
+          creado_en: string | null
+          id: string
+          nombre: string
+        }
+        Insert: {
+          categoria: string
+          creado_en?: string | null
+          id?: string
+          nombre: string
+        }
+        Update: {
+          categoria?: string
+          creado_en?: string | null
+          id?: string
+          nombre?: string
+        }
+        Relationships: []
+      }
       clientes: {
         Row: {
           ciudad: string | null
@@ -177,10 +198,12 @@ export type Database = {
         Row: {
           activo_fijo: string | null
           area_id: string | null
+          catalogo_equipo_id: string | null
           cliente_id: string | null
           creado_en: string | null
           creado_por: string | null
           descripcion: string
+          es_personalizado: boolean | null
           estado_actual: Database["public"]["Enums"]["estado_equipo"] | null
           fecha_proximo_mantenimiento: string | null
           fecha_ultimo_mantenimiento: string | null
@@ -195,10 +218,12 @@ export type Database = {
         Insert: {
           activo_fijo?: string | null
           area_id?: string | null
+          catalogo_equipo_id?: string | null
           cliente_id?: string | null
           creado_en?: string | null
           creado_por?: string | null
           descripcion: string
+          es_personalizado?: boolean | null
           estado_actual?: Database["public"]["Enums"]["estado_equipo"] | null
           fecha_proximo_mantenimiento?: string | null
           fecha_ultimo_mantenimiento?: string | null
@@ -213,10 +238,12 @@ export type Database = {
         Update: {
           activo_fijo?: string | null
           area_id?: string | null
+          catalogo_equipo_id?: string | null
           cliente_id?: string | null
           creado_en?: string | null
           creado_por?: string | null
           descripcion?: string
+          es_personalizado?: boolean | null
           estado_actual?: Database["public"]["Enums"]["estado_equipo"] | null
           fecha_proximo_mantenimiento?: string | null
           fecha_ultimo_mantenimiento?: string | null
@@ -234,6 +261,13 @@ export type Database = {
             columns: ["area_id"]
             isOneToOne: false
             referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipos_catalogo_equipo_id_fkey"
+            columns: ["catalogo_equipo_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_equipos"
             referencedColumns: ["id"]
           },
           {
