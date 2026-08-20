@@ -330,6 +330,11 @@ function Paso1({
 }) {
   const [nuevo, setNuevo] = useState<"cliente" | "area" | "equipo" | null>(null);
   const [form, setForm] = useState({ a: "", b: "" });
+  const [catSel, setCatSel] = useState<SeleccionEquipo>({
+    nombre: "",
+    catalogo_equipo_id: null,
+    es_personalizado: false,
+  });
 
   const crear = async () => {
     if (nuevo === "cliente") {
@@ -346,11 +351,14 @@ function Paso1({
     }
     if (nuevo === "equipo") {
       if (!r.area_id || !r.cliente_id) { toast.error("Selecciona cliente y área primero"); return; }
+      if (!catSel.nombre.trim()) { toast.error("Selecciona un equipo del catálogo o escribe el personalizado"); return; }
       const e: Equipo = {
         id: uid(),
         cliente_id: r.cliente_id,
         area_id: r.area_id,
-        descripcion: form.a,
+        descripcion: catSel.nombre.trim(),
+        catalogo_equipo_id: catSel.catalogo_equipo_id,
+        es_personalizado: catSel.es_personalizado,
         marca: form.b,
         serie: "N/A",
         periodicidad_sugerida_meses: r.periodicidad_meses,
@@ -358,7 +366,14 @@ function Paso1({
         _dirty: true,
       };
       await dbEquipos.save(e);
-      update({ equipo_id: e.id, equipo_descripcion: e.descripcion, equipo_marca: e.marca ?? "" });
+      update({
+        equipo_id: e.id,
+        equipo_descripcion: e.descripcion,
+        equipo_catalogo_id: e.catalogo_equipo_id ?? null,
+        equipo_es_personalizado: e.es_personalizado ?? false,
+        equipo_marca: e.marca ?? "",
+      });
+      setCatSel({ nombre: "", catalogo_equipo_id: null, es_personalizado: false });
     }
     setForm({ a: "", b: "" });
     setNuevo(null);
