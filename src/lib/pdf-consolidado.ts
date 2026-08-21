@@ -47,18 +47,18 @@ function membrete(doc: jsPDF, titulo: string, cliente: Cliente) {
 function encabezadoTabla(doc: jsPDF, cols: Col[], y: number) {
   const W = doc.internal.pageSize.getWidth();
   doc.setFillColor(26, 54, 93);
-  doc.rect(M, y, W - M * 2, 8, "F");
+  doc.rect(M, y, W - M * 2, 10, "F");
   doc.setTextColor(255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
   let x = M;
   cols.forEach((c) => {
-    doc.text(doc.splitTextToSize(c.label, c.w - 2), x + 1.5, y + 3.5);
+    doc.text(doc.splitTextToSize(c.label, c.w - 2), x + 1.5, y + 3.8);
     x += c.w;
   });
   doc.setTextColor(30);
   doc.setFont("helvetica", "normal");
-  return y + 8;
+  return y + 10;
 }
 
 function fila(doc: jsPDF, cols: Col[], row: Record<string, string>, y: number, alt: boolean) {
@@ -166,17 +166,17 @@ export function generarPDFCronograma(cliente: Cliente, equipos: Equipo[]) {
   let y = membrete(doc, "PLAN DE MANTENIMIENTO DE EQUIPOS MÉDICOS", cliente);
   const cols: Col[] = [
     { key: "i", label: "Ítem", w: 11 },
-    { key: "desc", label: "Nombre del equipo", w: 48 },
-    { key: "estado", label: "Estado", w: 28 },
+    { key: "desc", label: "Nombre del equipo", w: 46 },
+    { key: "estado", label: "Estado", w: 26 },
     { key: "marca", label: "Marca", w: 24 },
     { key: "modelo", label: "Modelo", w: 24 },
     { key: "serie", label: "Serie", w: 26 },
     { key: "activo", label: "Código bien", w: 26 },
     { key: "actual", label: "Mtto. actual", w: 24 },
-    { key: "prox", label: "Próximo mtto. (tentativo)", w: 30 },
-    { key: "cant", label: "Cant.", w: 12 },
-    { key: "mp", label: "Mtto. preventivo", w: 12 },
-    { key: "mc", label: "Mtto. correctivo", w: 12 },
+    { key: "prox", label: "Próximo mtto.", w: 28 },
+    { key: "cant", label: "Cant.", w: 11 },
+    { key: "mp", label: "Mtto. prev.", w: 18 },
+    { key: "mc", label: "Mtto. corr.", w: 18 },
   ];
   const rows = equipos.map((e, i) => ({
     i: String(i + 1),
