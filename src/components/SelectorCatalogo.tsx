@@ -40,9 +40,18 @@ export function SelectorCatalogo({
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    dbCatalogo.all().then((rows) =>
-      setItems([...rows].sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nombre.localeCompare(b.nombre))),
-    );
+    const orden = (rows: CatalogoEquipo[]) =>
+      [...rows].sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nombre.localeCompare(b.nombre));
+    (async () => {
+      let rows = await dbCatalogo.all();
+      if (!rows.length && typeof navigator !== "undefined" && navigator.onLine) {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data } = await supabase.from("catalogo_equipos").select("*").limit(1000);
+        rows = (data ?? []).map((d) => ({ id: d.id, categoria: d.categoria, nombre: d.nombre }));
+        for (const row of rows) await dbCatalogo.save(row);
+      }
+      setItems(orden(rows));
+    })();
   }, []);
 
   const grupos = useMemo(() => {
