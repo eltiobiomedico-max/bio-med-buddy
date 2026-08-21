@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
+import { CalendarClock, FileText, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { dbClientes, uid } from "@/lib/db";
+import { dbAreas, dbClientes, dbEquipos, uid } from "@/lib/db";
 import { useSesion } from "@/lib/auth";
+import { generarPDFCronograma, generarPDFInventario } from "@/lib/pdf-consolidado";
 import type { Cliente } from "@/lib/types";
 
 export const Route = createFileRoute("/admin")({
@@ -86,6 +87,18 @@ function AdminPage() {
     toast.success("Cliente agregado al catálogo");
   };
 
+  const informe = async (c: Cliente, tipo: "inventario" | "cronograma") => {
+    const equipos = (await dbEquipos.all()).filter((e) => e.cliente_id === c.id);
+    if (equipos.length === 0) {
+      toast.error("Este establecimiento no tiene equipos registrados");
+      return;
+    }
+    if (tipo === "inventario") generarPDFInventario(c, equipos, await dbAreas.all());
+    else generarPDFCronograma(c, equipos);
+    toast.success("PDF generado");
+  };
+
+
   return (
     <AppShell onSynced={load}>
       <h1 className="flex items-center gap-2 text-xl font-bold text-deep">
@@ -110,13 +123,24 @@ function AdminPage() {
       <div className="mt-2 space-y-2">
         {clientes.map((c) => (
           <Card key={c.id} className="border-border">
-            <CardContent className="flex items-center gap-3 p-3 text-sm">
-              <span className="min-w-0 flex-1 truncate font-medium text-deep">{c.razon_social}</span>
-              <span className="text-xs text-muted-foreground">{c.ruc_cedula}</span>
+            <CardContent className="space-y-3 p-3 text-sm">
+              <div className="flex items-center gap-3">
+                <span className="min-w-0 flex-1 truncate font-medium text-deep">{c.razon_social}</span>
+                <span className="text-xs text-muted-foreground">{c.ruc_cedula}</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Button variant="outline" size="sm" onClick={() => informe(c, "inventario")}>
+                  <FileText className="mr-1 size-4" /> Generar PDF de Inventario
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => informe(c, "cronograma")}>
+                  <CalendarClock className="mr-1 size-4" /> Generar PDF de Cronograma
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
+
 
       <h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Auditoría de reportes ({reportes.length})
