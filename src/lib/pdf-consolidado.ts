@@ -166,8 +166,8 @@ export function generarPDFCronograma(cliente: Cliente, equipos: Equipo[]) {
   let y = membrete(doc, "PLAN DE MANTENIMIENTO DE EQUIPOS MÉDICOS", cliente);
   const cols: Col[] = [
     { key: "i", label: "Ítem", w: 11 },
-    { key: "desc", label: "Nombre del equipo", w: 46 },
-    { key: "estado", label: "Estado", w: 26 },
+    { key: "desc", label: "Nombre del equipo", w: 43 },
+    { key: "estado", label: "Estado", w: 24 },
     { key: "marca", label: "Marca", w: 24 },
     { key: "modelo", label: "Modelo", w: 24 },
     { key: "serie", label: "Serie", w: 26 },
