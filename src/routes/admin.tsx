@@ -87,6 +87,18 @@ function AdminPage() {
     toast.success("Cliente agregado al catálogo");
   };
 
+  const informe = async (c: Cliente, tipo: "inventario" | "cronograma") => {
+    const equipos = (await dbEquipos.all()).filter((e) => e.cliente_id === c.id);
+    if (equipos.length === 0) {
+      toast.error("Este establecimiento no tiene equipos registrados");
+      return;
+    }
+    if (tipo === "inventario") generarPDFInventario(c, equipos, await dbAreas.all());
+    else generarPDFCronograma(c, equipos);
+    toast.success("PDF generado");
+  };
+
+
   return (
     <AppShell onSynced={load}>
       <h1 className="flex items-center gap-2 text-xl font-bold text-deep">
