@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
+import { CalendarClock, FileText, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { dbClientes, uid } from "@/lib/db";
+import { dbAreas, dbClientes, dbEquipos, uid } from "@/lib/db";
 import { useSesion } from "@/lib/auth";
+import { generarPDFCronograma, generarPDFInventario } from "@/lib/pdf-consolidado";
 import type { Cliente } from "@/lib/types";
 
 export const Route = createFileRoute("/admin")({
