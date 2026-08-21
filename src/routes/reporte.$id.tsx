@@ -444,6 +444,8 @@ function Paso1({
                 equipo_modelo: e?.modelo ?? "",
                 equipo_serie: e?.serie ?? "",
                 equipo_activo_fijo: e?.activo_fijo ?? "",
+                equipo_catalogo_id: e?.catalogo_equipo_id ?? null,
+                equipo_es_personalizado: e?.es_personalizado ?? false,
                 periodicidad_meses: e?.periodicidad_sugerida_meses ?? r.periodicidad_meses,
               });
             }}
@@ -462,7 +464,30 @@ function Paso1({
           <Button variant="link" size="sm" className="h-auto p-0 text-primary" onClick={() => setNuevo("equipo")}>
             <Plus className="mr-1 size-3.5" /> Registrar Equipo
           </Button>
-          {inline("equipo", "Descripción del equipo", "Marca")}
+          {nuevo === "equipo" && (
+            <div className="mt-2 space-y-2 rounded-lg border border-primary/40 bg-secondary/60 p-3">
+              <Label className="text-xs font-semibold text-muted-foreground">Catálogo estándar de equipos</Label>
+              <SelectorCatalogo
+                value={catSel.nombre}
+                catalogoId={catSel.catalogo_equipo_id}
+                esPersonalizado={catSel.es_personalizado}
+                onChange={setCatSel}
+              />
+              <Input
+                placeholder="Marca"
+                value={form.b}
+                onChange={(e) => setForm((f) => ({ ...f, b: e.target.value }))}
+              />
+              <div className="flex gap-2">
+                <Button size="sm" onClick={crear}>
+                  <Check className="mr-1 size-4" /> Guardar
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setNuevo(null)}>
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          )}
         </Field>
       </Section>
 
@@ -480,8 +505,19 @@ function Paso1({
       </Section>
 
       <Section title="Especificaciones del equipo">
-        <Field label="Descripción">
-          <Input value={r.equipo_descripcion} onChange={(e) => update({ equipo_descripcion: e.target.value })} />
+        <Field label="Descripción (catálogo estándar)">
+          <SelectorCatalogo
+            value={r.equipo_descripcion}
+            catalogoId={r.equipo_catalogo_id ?? null}
+            esPersonalizado={r.equipo_es_personalizado ?? false}
+            onChange={(s) =>
+              update({
+                equipo_descripcion: s.nombre,
+                equipo_catalogo_id: s.catalogo_equipo_id,
+                equipo_es_personalizado: s.es_personalizado,
+              })
+            }
+          />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Marca">
