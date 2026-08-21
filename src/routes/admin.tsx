@@ -110,13 +110,24 @@ function AdminPage() {
       <div className="mt-2 space-y-2">
         {clientes.map((c) => (
           <Card key={c.id} className="border-border">
-            <CardContent className="flex items-center gap-3 p-3 text-sm">
-              <span className="min-w-0 flex-1 truncate font-medium text-deep">{c.razon_social}</span>
-              <span className="text-xs text-muted-foreground">{c.ruc_cedula}</span>
+            <CardContent className="space-y-3 p-3 text-sm">
+              <div className="flex items-center gap-3">
+                <span className="min-w-0 flex-1 truncate font-medium text-deep">{c.razon_social}</span>
+                <span className="text-xs text-muted-foreground">{c.ruc_cedula}</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Button variant="outline" size="sm" onClick={() => informe(c, "inventario")}>
+                  <FileText className="mr-1 size-4" /> Generar PDF de Inventario
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => informe(c, "cronograma")}>
+                  <CalendarClock className="mr-1 size-4" /> Generar PDF de Cronograma
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
+
 
       <h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Auditoría de reportes ({reportes.length})
