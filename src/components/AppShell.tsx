@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Activity, BellRing, LayoutDashboard, LogIn, LogOut, RefreshCw, ShieldCheck, Wifi, WifiOff, Boxes } from "lucide-react";
+import { Activity, BellRing, Building2, LayoutDashboard, LogIn, LogOut, RefreshCw, ShieldCheck, Wifi, WifiOff, Boxes } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { cerrarSesion, useSesion } from "@/lib/auth";
@@ -108,6 +108,7 @@ export function AppShell({ children, onSynced }: { children: ReactNode; onSynced
           {[
             { to: "/", label: "Dashboard", icon: LayoutDashboard },
             { to: "/inventario", label: "Inventario", icon: Boxes },
+            { to: "/establecimientos", label: "Clientes", icon: Building2 },
             { to: "/alertas", label: "Alertas", icon: BellRing },
             ...(rol === "ADMIN" ? [{ to: "/admin", label: "Admin", icon: ShieldCheck }] : []),
           ].map((i) => (
