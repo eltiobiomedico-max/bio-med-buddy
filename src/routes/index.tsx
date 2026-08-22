@@ -51,7 +51,7 @@ function Dashboard() {
   const [reportes, setReportes] = useState<Reporte[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [equipos, setEquipos] = useState<Equipo[]>([]);
-  const { userId, rol } = useSesion();
+  const { userId, rol, nombre } = useSesion();
 
   const load = useCallback(async () => {
     const [r, c, e] = await Promise.all([dbReportes.all(), dbClientes.all(), dbEquipos.all()]);
@@ -137,7 +137,9 @@ function Dashboard() {
         </Link>
       )}
 
-      <h2 className="mt-7 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Reportes</h2>
+      <ExportarTrabajos reportes={visibles} clientes={clientes} tecnico={nombre} />
+
+      <h2 className="mt-7 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Historial de reportes</h2>
       <div className="mt-3 space-y-2">
         {visibles.length === 0 && (
           <Card className="border-dashed">
