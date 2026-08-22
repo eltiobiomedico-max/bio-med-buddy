@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as EstablecimientosRouteImport } from './routes/establecimientos'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as ReporteIdRouteImport } from './routes/reporte.$id'
 
@@ -36,6 +37,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstablecimientosRoute = EstablecimientosRouteImport.update({
+  id: '/establecimientos',
+  path: '/establecimientos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InventarioRoute = InventarioRouteImport.update({
   id: '/inventario',
   path: '/inventario',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/alertas': typeof AlertasRoute
   '/auth': typeof AuthRoute
+  '/establecimientos': typeof EstablecimientosRoute
   '/inventario': typeof InventarioRoute
   '/reporte/$id': typeof ReporteIdRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/alertas': typeof AlertasRoute
   '/auth': typeof AuthRoute
+  '/establecimientos': typeof EstablecimientosRoute
   '/inventario': typeof InventarioRoute
   '/reporte/$id': typeof ReporteIdRoute
 }
@@ -69,21 +77,36 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/alertas': typeof AlertasRoute
   '/auth': typeof AuthRoute
+  '/establecimientos': typeof EstablecimientosRoute
   '/inventario': typeof InventarioRoute
   '/reporte/$id': typeof ReporteIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/admin' | '/alertas' | '/auth' | '/inventario' | '/reporte/$id'
+    | '/'
+    | '/admin'
+    | '/alertas'
+    | '/auth'
+    | '/establecimientos'
+    | '/inventario'
+    | '/reporte/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/alertas' | '/auth' | '/inventario' | '/reporte/$id'
+  to:
+    | '/'
+    | '/admin'
+    | '/alertas'
+    | '/auth'
+    | '/establecimientos'
+    | '/inventario'
+    | '/reporte/$id'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/alertas'
     | '/auth'
+    | '/establecimientos'
     | '/inventario'
     | '/reporte/$id'
   fileRoutesById: FileRoutesById
@@ -93,6 +116,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AlertasRoute: typeof AlertasRoute
   AuthRoute: typeof AuthRoute
+  EstablecimientosRoute: typeof EstablecimientosRoute
   InventarioRoute: typeof InventarioRoute
   ReporteIdRoute: typeof ReporteIdRoute
 }
@@ -127,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/establecimientos': {
+      id: '/establecimientos'
+      path: '/establecimientos'
+      fullPath: '/establecimientos'
+      preLoaderRoute: typeof EstablecimientosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/inventario': {
       id: '/inventario'
       path: '/inventario'
@@ -149,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AlertasRoute: AlertasRoute,
   AuthRoute: AuthRoute,
+  EstablecimientosRoute: EstablecimientosRoute,
   InventarioRoute: InventarioRoute,
   ReporteIdRoute: ReporteIdRoute,
 }
