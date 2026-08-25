@@ -1,16 +1,19 @@
 import { supabase } from "@/integrations/supabase/client";
-import { dbAreas, dbCatalogo, dbClientes, dbEquipos, dbReportes } from "./db";
+import { dbAreas, dbCatalogo, dbClientes, dbEquipos, dbEstablecimientos, dbReportes } from "./db";
 import type { Reporte } from "./types";
 
 export async function pullCatalogos() {
-  const [c, a, e, cat] = await Promise.all([
+  const [c, a, e, cat, est] = await Promise.all([
     supabase.from("clientes").select("*").limit(1000),
     supabase.from("areas").select("*").limit(1000),
     supabase.from("equipos").select("*").limit(1000),
     supabase.from("catalogo_equipos").select("*").limit(1000),
+    supabase.from("catalogo_establecimientos").select("*").limit(1000),
   ]);
   for (const row of cat.data ?? [])
     await dbCatalogo.save({ id: row.id, categoria: row.categoria, nombre: row.nombre });
+  for (const row of est.data ?? [])
+    await dbEstablecimientos.save({ id: row.id, nombre: row.nombre, ubicacion_ciudad: row.ubicacion_ciudad });
   for (const row of c.data ?? [])
     await dbClientes.save({
       id: row.id,
