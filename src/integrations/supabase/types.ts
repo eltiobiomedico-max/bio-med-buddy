@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -99,6 +99,27 @@ export type Database = {
           creado_en?: string | null
           id?: string
           nombre?: string
+        }
+        Relationships: []
+      }
+      catalogo_establecimientos: {
+        Row: {
+          creado_en: string | null
+          id: string
+          nombre: string
+          ubicacion_ciudad: string
+        }
+        Insert: {
+          creado_en?: string | null
+          id?: string
+          nombre: string
+          ubicacion_ciudad: string
+        }
+        Update: {
+          creado_en?: string | null
+          id?: string
+          nombre?: string
+          ubicacion_ciudad?: string
         }
         Relationships: []
       }
@@ -420,6 +441,47 @@ export type Database = {
         }
         Relationships: []
       }
+      pruebas_metrologia: {
+        Row: {
+          id: string
+          magnitud_parametro: string
+          nro_prueba: number
+          observaciones: string | null
+          parametro_medido: string
+          reporte_id: string
+          valor_configurado: string
+          valor_medido: string
+        }
+        Insert: {
+          id?: string
+          magnitud_parametro: string
+          nro_prueba: number
+          observaciones?: string | null
+          parametro_medido: string
+          reporte_id: string
+          valor_configurado: string
+          valor_medido: string
+        }
+        Update: {
+          id?: string
+          magnitud_parametro?: string
+          nro_prueba?: number
+          observaciones?: string | null
+          parametro_medido?: string
+          reporte_id?: string
+          valor_configurado?: string
+          valor_medido?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pruebas_metrologia_reporte_id_fkey"
+            columns: ["reporte_id"]
+            isOneToOne: false
+            referencedRelation: "reportes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reportes: {
         Row: {
           area_id: string | null
@@ -530,6 +592,41 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "vista_alarmas_mantenimiento"
             referencedColumns: ["equipo_id"]
+          },
+        ]
+      }
+      repuestos_requeridos: {
+        Row: {
+          cantidad: number
+          descripcion: string
+          id: string
+          numero_parte: string | null
+          observaciones: string | null
+          reporte_id: string
+        }
+        Insert: {
+          cantidad?: number
+          descripcion: string
+          id?: string
+          numero_parte?: string | null
+          observaciones?: string | null
+          reporte_id: string
+        }
+        Update: {
+          cantidad?: number
+          descripcion?: string
+          id?: string
+          numero_parte?: string | null
+          observaciones?: string | null
+          reporte_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repuestos_requeridos_reporte_id_fkey"
+            columns: ["reporte_id"]
+            isOneToOne: false
+            referencedRelation: "reportes"
+            referencedColumns: ["id"]
           },
         ]
       }

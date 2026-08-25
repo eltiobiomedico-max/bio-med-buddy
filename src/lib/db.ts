@@ -1,8 +1,8 @@
 import { openDB, type IDBPDatabase } from "idb";
-import type { Area, CatalogoEquipo, Cliente, Equipo, Reporte } from "./types";
+import type { Area, CatalogoEquipo, CatalogoEstablecimiento, Cliente, Equipo, Reporte } from "./types";
 
 const DB_NAME = "tio-biomedico";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -16,6 +16,8 @@ function getDB() {
         if (!db.objectStoreNames.contains("areas")) db.createObjectStore("areas", { keyPath: "id" });
         if (!db.objectStoreNames.contains("equipos")) db.createObjectStore("equipos", { keyPath: "id" });
         if (!db.objectStoreNames.contains("catalogo")) db.createObjectStore("catalogo", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("establecimientos"))
+          db.createObjectStore("establecimientos", { keyPath: "id" });
       },
     });
   }
@@ -55,6 +57,11 @@ export const dbAreas = {
 export const dbCatalogo = {
   all: () => all<CatalogoEquipo>("catalogo"),
   save: (c: CatalogoEquipo) => put("catalogo", c),
+};
+
+export const dbEstablecimientos = {
+  all: () => all<CatalogoEstablecimiento>("establecimientos"),
+  save: (c: CatalogoEstablecimiento) => put("establecimientos", c),
 };
 
 export const dbEquipos = {

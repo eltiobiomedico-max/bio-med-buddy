@@ -1,16 +1,19 @@
 import { supabase } from "@/integrations/supabase/client";
-import { dbAreas, dbCatalogo, dbClientes, dbEquipos, dbReportes } from "./db";
+import { dbAreas, dbCatalogo, dbClientes, dbEquipos, dbEstablecimientos, dbReportes } from "./db";
 import type { Reporte } from "./types";
 
 export async function pullCatalogos() {
-  const [c, a, e, cat] = await Promise.all([
+  const [c, a, e, cat, est] = await Promise.all([
     supabase.from("clientes").select("*").limit(1000),
     supabase.from("areas").select("*").limit(1000),
     supabase.from("equipos").select("*").limit(1000),
     supabase.from("catalogo_equipos").select("*").limit(1000),
+    supabase.from("catalogo_establecimientos").select("*").limit(1000),
   ]);
   for (const row of cat.data ?? [])
     await dbCatalogo.save({ id: row.id, categoria: row.categoria, nombre: row.nombre });
+  for (const row of est.data ?? [])
+    await dbEstablecimientos.save({ id: row.id, nombre: row.nombre, ubicacion_ciudad: row.ubicacion_ciudad });
   for (const row of c.data ?? [])
     await dbClientes.save({
       id: row.id,
@@ -140,6 +143,28 @@ async function pushReporte(r: Reporte) {
       }));
     if (rows.length) await supabase.from("seccion3_respuestas").insert(rows);
   }
+  if (r.pruebas?.length)
+    await supabase.from("pruebas_metrologia").insert(
+      r.pruebas.map((p, i) => ({
+        reporte_id: r.id,
+        nro_prueba: p.nro_prueba || i + 1,
+        parametro_medido: p.parametro_medido,
+        magnitud_parametro: p.magnitud_parametro,
+        valor_configurado: p.valor_configurado,
+        valor_medido: p.valor_medido,
+        observaciones: p.observaciones || null,
+      })),
+    );
+  if (r.repuestos?.length)
+    await supabase.from("repuestos_requeridos").insert(
+      r.repuestos.map((p) => ({
+        reporte_id: r.id,
+        cantidad: p.cantidad || 1,
+        numero_parte: p.numero_parte || null,
+        descripcion: p.descripcion,
+        observaciones: p.observaciones || null,
+      })),
+    );
   if (r.herramientas.length)
     await supabase.from("herramientas_utilizadas").insert(
       r.herramientas.map((h) => ({

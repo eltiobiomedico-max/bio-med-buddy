@@ -22,7 +22,20 @@ export const SERVICIOS: { value: ServicioTipo; label: string }[] = [
   { value: "VT", label: "Visita Técnica (VT)" },
 ];
 
-export const PERIODICIDADES = [3, 4, 6, 12];
+export const PERIODICIDADES = [3, 4, 6, 9, 12];
+
+export const MAGNITUDES = ["%O2", "mmHg", "°C", "bpm", "rpm", "mL/h", "Joules", "V", "otro"];
+
+export const PARAMETROS = [
+  "Saturación de oxígeno",
+  "Presión no invasiva",
+  "Temperatura",
+  "Frecuencia cardíaca",
+  "Frecuencia respiratoria",
+  "Flujo",
+  "Energía entregada",
+  "Otro",
+];
 
 export const CHECKLIST_ITEMS: { n: number; texto: string }[] = [
   { n: 4, texto: "Inspección visual general del equipo" },
@@ -78,6 +91,31 @@ export interface CatalogoEquipo {
   categoria: string;
   nombre: string;
 }
+
+export interface CatalogoEstablecimiento {
+  id: string;
+  nombre: string;
+  ubicacion_ciudad: string;
+}
+
+export interface PruebaMetrologia {
+  id: string;
+  nro_prueba: number;
+  parametro_medido: string;
+  magnitud_parametro: string;
+  valor_configurado: string;
+  valor_medido: string;
+  observaciones: string;
+}
+
+export interface Repuesto {
+  id: string;
+  cantidad: number;
+  numero_parte: string;
+  descripcion: string;
+  observaciones: string;
+}
+
 
 export interface Equipo {
   id: string;
@@ -164,6 +202,8 @@ export interface Reporte {
   actividades: ActividadChecklist[];
   seccion3_aplica: boolean;
   seccion3: Seccion3Respuesta[];
+  pruebas: PruebaMetrologia[];
+  repuestos: Repuesto[];
   estado_final: EstadoEquipo | null;
   trabajo_realizado: string;
   recomendaciones: string;
@@ -205,6 +245,8 @@ export function nuevoReporte(id: string): Reporte {
       resultado: null,
       observacion: "",
     })),
+    pruebas: [],
+    repuestos: [],
     seccion3_aplica: false,
     seccion3: SECCION3_ITEMS.map((i) => ({
       numero_actividad: i.n,
