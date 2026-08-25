@@ -92,6 +92,31 @@ export interface CatalogoEquipo {
   nombre: string;
 }
 
+export interface CatalogoEstablecimiento {
+  id: string;
+  nombre: string;
+  ubicacion_ciudad: string;
+}
+
+export interface PruebaMetrologia {
+  id: string;
+  nro_prueba: number;
+  parametro_medido: string;
+  magnitud_parametro: string;
+  valor_configurado: string;
+  valor_medido: string;
+  observaciones: string;
+}
+
+export interface Repuesto {
+  id: string;
+  cantidad: number;
+  numero_parte: string;
+  descripcion: string;
+  observaciones: string;
+}
+
+
 export interface Equipo {
   id: string;
   cliente_id: string;
