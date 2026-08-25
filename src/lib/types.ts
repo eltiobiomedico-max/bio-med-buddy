@@ -202,6 +202,8 @@ export interface Reporte {
   actividades: ActividadChecklist[];
   seccion3_aplica: boolean;
   seccion3: Seccion3Respuesta[];
+  pruebas: PruebaMetrologia[];
+  repuestos: Repuesto[];
   estado_final: EstadoEquipo | null;
   trabajo_realizado: string;
   recomendaciones: string;
