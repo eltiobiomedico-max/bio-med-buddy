@@ -59,6 +59,11 @@ export const dbCatalogo = {
   save: (c: CatalogoEquipo) => put("catalogo", c),
 };
 
+export const dbEstablecimientos = {
+  all: () => all<CatalogoEstablecimiento>("establecimientos"),
+  save: (c: CatalogoEstablecimiento) => put("establecimientos", c),
+};
+
 export const dbEquipos = {
   all: () => all<Equipo>("equipos"),
   get: async (id: string) => ((await (await getDB()).get("equipos", id)) as Equipo | undefined) ?? null,
