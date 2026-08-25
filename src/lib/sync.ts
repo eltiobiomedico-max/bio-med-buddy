@@ -143,6 +143,28 @@ async function pushReporte(r: Reporte) {
       }));
     if (rows.length) await supabase.from("seccion3_respuestas").insert(rows);
   }
+  if (r.pruebas?.length)
+    await supabase.from("pruebas_metrologia").insert(
+      r.pruebas.map((p, i) => ({
+        reporte_id: r.id,
+        nro_prueba: p.nro_prueba || i + 1,
+        parametro_medido: p.parametro_medido,
+        magnitud_parametro: p.magnitud_parametro,
+        valor_configurado: p.valor_configurado,
+        valor_medido: p.valor_medido,
+        observaciones: p.observaciones || null,
+      })),
+    );
+  if (r.repuestos?.length)
+    await supabase.from("repuestos_requeridos").insert(
+      r.repuestos.map((p) => ({
+        reporte_id: r.id,
+        cantidad: p.cantidad || 1,
+        numero_parte: p.numero_parte || null,
+        descripcion: p.descripcion,
+        observaciones: p.observaciones || null,
+      })),
+    );
   if (r.herramientas.length)
     await supabase.from("herramientas_utilizadas").insert(
       r.herramientas.map((h) => ({
