@@ -245,6 +245,8 @@ export function nuevoReporte(id: string): Reporte {
       resultado: null,
       observacion: "",
     })),
+    pruebas: [],
+    repuestos: [],
     seccion3_aplica: false,
     seccion3: SECCION3_ITEMS.map((i) => ({
       numero_actividad: i.n,
