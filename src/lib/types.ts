@@ -22,7 +22,20 @@ export const SERVICIOS: { value: ServicioTipo; label: string }[] = [
   { value: "VT", label: "Visita Técnica (VT)" },
 ];
 
-export const PERIODICIDADES = [3, 4, 6, 12];
+export const PERIODICIDADES = [3, 4, 6, 9, 12];
+
+export const MAGNITUDES = ["%O2", "mmHg", "°C", "bpm", "rpm", "mL/h", "Joules", "V", "otro"];
+
+export const PARAMETROS = [
+  "Saturación de oxígeno",
+  "Presión no invasiva",
+  "Temperatura",
+  "Frecuencia cardíaca",
+  "Frecuencia respiratoria",
+  "Flujo",
+  "Energía entregada",
+  "Otro",
+];
 
 export const CHECKLIST_ITEMS: { n: number; texto: string }[] = [
   { n: 4, texto: "Inspección visual general del equipo" },
