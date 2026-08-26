@@ -68,12 +68,15 @@ const PASOS = [
   "Voltajes",
   "Revisión general",
   "Software y accesorios",
+  "Registro de pruebas realizadas",
   "Trabajo realizado",
   "Recomendaciones",
   "Memoria fotográfica",
+  "Repuestos requeridos",
   "Firmas",
   "Revisión y PDF",
 ];
+const ULTIMO = PASOS.length - 1;
 
 async function comprimir(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
