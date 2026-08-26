@@ -988,3 +988,157 @@ function Paso9({
     </Section>
   );
 }
+
+function PasoPruebas({ r, update }: P) {
+  const pruebas = r.pruebas ?? [];
+  const set = (id: string, p: Partial<PruebaMetrologia>) =>
+    update({ pruebas: pruebas.map((x) => (x.id === id ? { ...x, ...p } : x)) });
+
+  return (
+    <Section title="Registro de pruebas realizadas (opcional)">
+      <p className="text-xs text-muted-foreground">
+        Metrología y calibración. Si no aplica, deja la tabla vacía y continúa.
+      </p>
+      <div className="mt-3 space-y-3">
+        {pruebas.map((p, i) => (
+          <Card key={p.id} className="border-border">
+            <CardContent className="space-y-2 p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-muted-foreground">Prueba N° {i + 1}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Eliminar prueba"
+                  onClick={() => update({ pruebas: pruebas.filter((x) => x.id !== p.id) })}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+              <Input
+                placeholder="Parámetro medido"
+                value={p.parametro_medido}
+                onChange={(e) => set(p.id, { parametro_medido: e.target.value })}
+              />
+              <div className="grid grid-cols-3 gap-2">
+                <Input
+                  placeholder="Magnitud"
+                  value={p.magnitud_parametro}
+                  onChange={(e) => set(p.id, { magnitud_parametro: e.target.value })}
+                />
+                <Input
+                  placeholder="Configurado"
+                  value={p.valor_configurado}
+                  onChange={(e) => set(p.id, { valor_configurado: e.target.value })}
+                />
+                <Input
+                  placeholder="Medido"
+                  value={p.valor_medido}
+                  onChange={(e) => set(p.id, { valor_medido: e.target.value })}
+                />
+              </div>
+              <Textarea
+                placeholder="Observaciones"
+                value={p.observaciones}
+                onChange={(e) => set(p.id, { observaciones: e.target.value })}
+              />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <Button
+        variant="outline"
+        className="mt-3 w-full"
+        onClick={() =>
+          update({
+            pruebas: [
+              ...pruebas,
+              {
+                id: uid(),
+                nro_prueba: pruebas.length + 1,
+                parametro_medido: "",
+                magnitud_parametro: "",
+                valor_configurado: "",
+                valor_medido: "",
+                observaciones: "",
+              },
+            ],
+          })
+        }
+      >
+        <Plus className="mr-1 size-4" /> Agregar prueba
+      </Button>
+    </Section>
+  );
+}
+
+function PasoRepuestos({ r, update }: P) {
+  const repuestos = r.repuestos ?? [];
+  const set = (id: string, p: Partial<Repuesto>) =>
+    update({ repuestos: repuestos.map((x) => (x.id === id ? { ...x, ...p } : x)) });
+
+  return (
+    <Section title="Repuestos requeridos (opcional)">
+      <p className="text-xs text-muted-foreground">
+        Registra los spare parts necesarios. Se incluirán en el PDF solo si hay ítems.
+      </p>
+      <div className="mt-3 space-y-3">
+        {repuestos.map((p, i) => (
+          <Card key={p.id} className="border-border">
+            <CardContent className="space-y-2 p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-muted-foreground">Ítem {i + 1}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Eliminar repuesto"
+                  onClick={() => update({ repuestos: repuestos.filter((x) => x.id !== p.id) })}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="Cant."
+                  value={p.cantidad}
+                  onChange={(e) => set(p.id, { cantidad: Number(e.target.value) || 1 })}
+                />
+                <Input
+                  className="col-span-2"
+                  placeholder="Número de parte"
+                  value={p.numero_parte}
+                  onChange={(e) => set(p.id, { numero_parte: e.target.value })}
+                />
+              </div>
+              <Input
+                placeholder="Descripción"
+                value={p.descripcion}
+                onChange={(e) => set(p.id, { descripcion: e.target.value })}
+              />
+              <Textarea
+                placeholder="Observaciones"
+                value={p.observaciones}
+                onChange={(e) => set(p.id, { observaciones: e.target.value })}
+              />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <Button
+        variant="outline"
+        className="mt-3 w-full"
+        onClick={() =>
+          update({
+            repuestos: [
+              ...repuestos,
+              { id: uid(), cantidad: 1, numero_parte: "", descripcion: "", observaciones: "" },
+            ],
+          })
+        }
+      >
+        <Plus className="mr-1 size-4" /> Agregar repuesto
+      </Button>
+    </Section>
+  );
+}
