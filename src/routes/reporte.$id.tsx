@@ -396,26 +396,20 @@ function Paso1({
   return (
     <div className="space-y-4">
       <Section title="Cliente, área y equipo">
-        <Field label="Cliente">
-          <Select
-            value={r.cliente_id ?? ""}
-            onValueChange={(v) => update({ cliente_id: v, area_id: null, equipo_id: null })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Buscar cliente…" />
-            </SelectTrigger>
-            <SelectContent>
-              {clientes.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.razon_social}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button variant="link" size="sm" className="h-auto p-0 text-primary" onClick={() => setNuevo("cliente")}>
-            <Plus className="mr-1 size-3.5" /> Crear Cliente
-          </Button>
-          {inline("cliente", "Razón social", "RUC / Cédula")}
+        <Field label="Establecimiento / Cliente">
+          <SelectorEstablecimiento
+            clientes={clientes}
+            clienteId={r.cliente_id}
+            onSeleccionar={(c) =>
+              update({
+                cliente_id: c.id,
+                area_id: null,
+                equipo_id: null,
+                ciudad: c.ciudad || r.ciudad,
+              })
+            }
+            onCreado={recargar}
+          />
         </Field>
 
         <Field label="Área">
