@@ -131,7 +131,7 @@ function WizardPage() {
   useEffect(() => {
     dbReportes.get(id).then((r) => {
       if (!r) navigate({ to: "/" });
-      else setReporte(r);
+      else setReporte({ ...r, pruebas: r.pruebas ?? [], repuestos: r.repuestos ?? [] });
     });
     recargar();
   }, [id, navigate, recargar]);
