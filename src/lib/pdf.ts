@@ -126,6 +126,68 @@ export function generarPDF(r: Reporte, ctx: { cliente?: string; area?: string })
     });
   }
 
+  const tabla = (cols: { t: string; w: number }[], filas: string[][]) => {
+    const alto = 7;
+    const dibujarCabecera = () => {
+      let cx = M;
+      doc.setFillColor(217, 226, 236);
+      doc.rect(M, y - 4, W - M * 2, alto, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      cols.forEach((c) => {
+        doc.text(c.t, cx + 1.5, y + 0.5);
+        cx += c.w;
+      });
+      doc.setFont("helvetica", "normal");
+      nl(alto);
+    };
+    dibujarCabecera();
+    filas.forEach((f, idx) => {
+      if (y > 265) {
+        doc.addPage();
+        y = M;
+        dibujarCabecera();
+      }
+      if (idx % 2 === 1) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(M, y - 4, W - M * 2, alto, "F");
+      }
+      let cx = M;
+      doc.setFontSize(8);
+      f.forEach((v, i) => {
+        const w = cols[i]!.w;
+        doc.text(doc.splitTextToSize(v || "-", w - 3)[0] ?? "-", cx + 1.5, y + 0.5);
+        cx += w;
+      });
+      nl(alto);
+    });
+  };
+
+  const pruebas = r.pruebas ?? [];
+  if (pruebas.length) {
+    title("REGISTRO DE PRUEBAS REALIZADAS (METROLOGÍA / CALIBRACIÓN)");
+    const u = (W - M * 2) / 16;
+    tabla(
+      [
+        { t: "N°", w: u },
+        { t: "Parámetro medido", w: u * 4 },
+        { t: "Magnitud", w: u * 2.5 },
+        { t: "Configurado", w: u * 2.5 },
+        { t: "Medido", w: u * 2.5 },
+        { t: "Observaciones", w: u * 3.5 },
+      ],
+      pruebas.map((p, i) => [
+        String(p.nro_prueba || i + 1),
+        p.parametro_medido,
+        p.magnitud_parametro,
+        p.valor_configurado,
+        p.valor_medido,
+        p.observaciones,
+      ]),
+    );
+    nl(2);
+  }
+
   title("5. TRABAJO REALIZADO Y ESTADO FINAL");
   row("Estado final", ESTADOS_FINALES.find((e) => e.value === r.estado_final)?.label ?? "-");
   doc.setFontSize(9);

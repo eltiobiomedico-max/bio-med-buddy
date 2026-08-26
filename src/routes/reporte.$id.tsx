@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { SelectorCatalogo, type SeleccionEquipo } from "@/components/SelectorCatalogo";
+import { SelectorEstablecimiento } from "@/components/SelectorEstablecimiento";
 import { SignaturePad } from "@/components/SignaturePad";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,7 +44,9 @@ import {
   type Cliente,
   type Equipo,
   type Firmante,
+  type PruebaMetrologia,
   type Reporte,
+  type Repuesto,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -68,12 +71,15 @@ const PASOS = [
   "Voltajes",
   "Revisión general",
   "Software y accesorios",
+  "Registro de pruebas realizadas",
   "Trabajo realizado",
   "Recomendaciones",
   "Memoria fotográfica",
+  "Repuestos requeridos",
   "Firmas",
   "Revisión y PDF",
 ];
+const ULTIMO = PASOS.length - 1;
 
 async function comprimir(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
@@ -125,7 +131,7 @@ function WizardPage() {
   useEffect(() => {
     dbReportes.get(id).then((r) => {
       if (!r) navigate({ to: "/" });
-      else setReporte(r);
+      else setReporte({ ...r, pruebas: r.pruebas ?? [], repuestos: r.repuestos ?? [] });
     });
     recargar();
   }, [id, navigate, recargar]);
@@ -220,7 +226,7 @@ function WizardPage() {
         </Button>
         <div className="flex-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Paso {paso + 1} de 9
+            Paso {paso + 1} de {PASOS.length}
           </p>
           <h1 className="text-lg font-bold text-deep">{PASOS[paso]}</h1>
         </div>
@@ -256,17 +262,19 @@ function WizardPage() {
       {paso === 1 && <Paso2 r={r} update={update} />}
       {paso === 2 && <Paso3 r={r} update={update} />}
       {paso === 3 && <Paso4 r={r} update={update} />}
-      {paso === 4 && <Paso5 r={r} update={update} />}
-      {paso === 5 && <Paso6 r={r} update={update} />}
-      {paso === 6 && <Paso7 r={r} update={update} />}
-      {paso === 7 && <Paso8 r={r} update={update} />}
-      {paso === 8 && <Paso9 r={r} clientes={clientes} areas={areas} onFinalizar={finalizar} />}
+      {paso === 4 && <PasoPruebas r={r} update={update} />}
+      {paso === 5 && <Paso5 r={r} update={update} />}
+      {paso === 6 && <Paso6 r={r} update={update} />}
+      {paso === 7 && <Paso7 r={r} update={update} />}
+      {paso === 8 && <PasoRepuestos r={r} update={update} />}
+      {paso === 9 && <Paso8 r={r} update={update} />}
+      {paso === ULTIMO && <Paso9 r={r} clientes={clientes} areas={areas} onFinalizar={finalizar} />}
 
       <div className="mt-5 flex gap-2">
         <Button variant="outline" className="flex-1" disabled={paso === 0} onClick={() => setPaso(paso - 1)}>
           <ArrowLeft className="mr-1 size-4" /> Anterior
         </Button>
-        <Button className="flex-1" disabled={paso === 8} onClick={() => setPaso(paso + 1)}>
+        <Button className="flex-1" disabled={paso === ULTIMO} onClick={() => setPaso(paso + 1)}>
           Siguiente <ArrowRight className="ml-1 size-4" />
         </Button>
       </div>
@@ -391,26 +399,20 @@ function Paso1({
   return (
     <div className="space-y-4">
       <Section title="Cliente, área y equipo">
-        <Field label="Cliente">
-          <Select
-            value={r.cliente_id ?? ""}
-            onValueChange={(v) => update({ cliente_id: v, area_id: null, equipo_id: null })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Buscar cliente…" />
-            </SelectTrigger>
-            <SelectContent>
-              {clientes.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.razon_social}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button variant="link" size="sm" className="h-auto p-0 text-primary" onClick={() => setNuevo("cliente")}>
-            <Plus className="mr-1 size-3.5" /> Crear Cliente
-          </Button>
-          {inline("cliente", "Razón social", "RUC / Cédula")}
+        <Field label="Establecimiento / Cliente">
+          <SelectorEstablecimiento
+            clientes={clientes}
+            clienteId={r.cliente_id}
+            onSeleccionar={(c) =>
+              update({
+                cliente_id: c.id,
+                area_id: null,
+                equipo_id: null,
+                ciudad: c.ciudad || r.ciudad,
+              })
+            }
+            onCreado={recargar}
+          />
         </Field>
 
         <Field label="Área">
@@ -984,6 +986,160 @@ function Paso9({
       </dl>
       <Button className="w-full" size="lg" onClick={onFinalizar}>
         <FileDown className="mr-2 size-5" /> Finalizar Reporte y generar PDF
+      </Button>
+    </Section>
+  );
+}
+
+function PasoPruebas({ r, update }: P) {
+  const pruebas = r.pruebas ?? [];
+  const set = (id: string, p: Partial<PruebaMetrologia>) =>
+    update({ pruebas: pruebas.map((x) => (x.id === id ? { ...x, ...p } : x)) });
+
+  return (
+    <Section title="Registro de pruebas realizadas (opcional)">
+      <p className="text-xs text-muted-foreground">
+        Metrología y calibración. Si no aplica, deja la tabla vacía y continúa.
+      </p>
+      <div className="mt-3 space-y-3">
+        {pruebas.map((p, i) => (
+          <Card key={p.id} className="border-border">
+            <CardContent className="space-y-2 p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-muted-foreground">Prueba N° {i + 1}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Eliminar prueba"
+                  onClick={() => update({ pruebas: pruebas.filter((x) => x.id !== p.id) })}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+              <Input
+                placeholder="Parámetro medido"
+                value={p.parametro_medido}
+                onChange={(e) => set(p.id, { parametro_medido: e.target.value })}
+              />
+              <div className="grid grid-cols-3 gap-2">
+                <Input
+                  placeholder="Magnitud"
+                  value={p.magnitud_parametro}
+                  onChange={(e) => set(p.id, { magnitud_parametro: e.target.value })}
+                />
+                <Input
+                  placeholder="Configurado"
+                  value={p.valor_configurado}
+                  onChange={(e) => set(p.id, { valor_configurado: e.target.value })}
+                />
+                <Input
+                  placeholder="Medido"
+                  value={p.valor_medido}
+                  onChange={(e) => set(p.id, { valor_medido: e.target.value })}
+                />
+              </div>
+              <Textarea
+                placeholder="Observaciones"
+                value={p.observaciones}
+                onChange={(e) => set(p.id, { observaciones: e.target.value })}
+              />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <Button
+        variant="outline"
+        className="mt-3 w-full"
+        onClick={() =>
+          update({
+            pruebas: [
+              ...pruebas,
+              {
+                id: uid(),
+                nro_prueba: pruebas.length + 1,
+                parametro_medido: "",
+                magnitud_parametro: "",
+                valor_configurado: "",
+                valor_medido: "",
+                observaciones: "",
+              },
+            ],
+          })
+        }
+      >
+        <Plus className="mr-1 size-4" /> Agregar prueba
+      </Button>
+    </Section>
+  );
+}
+
+function PasoRepuestos({ r, update }: P) {
+  const repuestos = r.repuestos ?? [];
+  const set = (id: string, p: Partial<Repuesto>) =>
+    update({ repuestos: repuestos.map((x) => (x.id === id ? { ...x, ...p } : x)) });
+
+  return (
+    <Section title="Repuestos requeridos (opcional)">
+      <p className="text-xs text-muted-foreground">
+        Registra los spare parts necesarios. Se incluirán en el PDF solo si hay ítems.
+      </p>
+      <div className="mt-3 space-y-3">
+        {repuestos.map((p, i) => (
+          <Card key={p.id} className="border-border">
+            <CardContent className="space-y-2 p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-muted-foreground">Ítem {i + 1}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Eliminar repuesto"
+                  onClick={() => update({ repuestos: repuestos.filter((x) => x.id !== p.id) })}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="Cant."
+                  value={p.cantidad}
+                  onChange={(e) => set(p.id, { cantidad: Number(e.target.value) || 1 })}
+                />
+                <Input
+                  className="col-span-2"
+                  placeholder="Número de parte"
+                  value={p.numero_parte}
+                  onChange={(e) => set(p.id, { numero_parte: e.target.value })}
+                />
+              </div>
+              <Input
+                placeholder="Descripción"
+                value={p.descripcion}
+                onChange={(e) => set(p.id, { descripcion: e.target.value })}
+              />
+              <Textarea
+                placeholder="Observaciones"
+                value={p.observaciones}
+                onChange={(e) => set(p.id, { observaciones: e.target.value })}
+              />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <Button
+        variant="outline"
+        className="mt-3 w-full"
+        onClick={() =>
+          update({
+            repuestos: [
+              ...repuestos,
+              { id: uid(), cantidad: 1, numero_parte: "", descripcion: "", observaciones: "" },
+            ],
+          })
+        }
+      >
+        <Plus className="mr-1 size-4" /> Agregar repuesto
       </Button>
     </Section>
   );
