@@ -44,7 +44,9 @@ import {
   type Cliente,
   type Equipo,
   type Firmante,
+  type PruebaMetrologia,
   type Reporte,
+  type Repuesto,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
