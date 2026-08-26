@@ -259,17 +259,19 @@ function WizardPage() {
       {paso === 1 && <Paso2 r={r} update={update} />}
       {paso === 2 && <Paso3 r={r} update={update} />}
       {paso === 3 && <Paso4 r={r} update={update} />}
-      {paso === 4 && <Paso5 r={r} update={update} />}
-      {paso === 5 && <Paso6 r={r} update={update} />}
-      {paso === 6 && <Paso7 r={r} update={update} />}
-      {paso === 7 && <Paso8 r={r} update={update} />}
-      {paso === 8 && <Paso9 r={r} clientes={clientes} areas={areas} onFinalizar={finalizar} />}
+      {paso === 4 && <PasoPruebas r={r} update={update} />}
+      {paso === 5 && <Paso5 r={r} update={update} />}
+      {paso === 6 && <Paso6 r={r} update={update} />}
+      {paso === 7 && <Paso7 r={r} update={update} />}
+      {paso === 8 && <PasoRepuestos r={r} update={update} />}
+      {paso === 9 && <Paso8 r={r} update={update} />}
+      {paso === ULTIMO && <Paso9 r={r} clientes={clientes} areas={areas} onFinalizar={finalizar} />}
 
       <div className="mt-5 flex gap-2">
         <Button variant="outline" className="flex-1" disabled={paso === 0} onClick={() => setPaso(paso - 1)}>
           <ArrowLeft className="mr-1 size-4" /> Anterior
         </Button>
-        <Button className="flex-1" disabled={paso === 8} onClick={() => setPaso(paso + 1)}>
+        <Button className="flex-1" disabled={paso === ULTIMO} onClick={() => setPaso(paso + 1)}>
           Siguiente <ArrowRight className="ml-1 size-4" />
         </Button>
       </div>
