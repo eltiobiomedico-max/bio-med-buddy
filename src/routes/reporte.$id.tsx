@@ -223,7 +223,7 @@ function WizardPage() {
         </Button>
         <div className="flex-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Paso {paso + 1} de 9
+            Paso {paso + 1} de {PASOS.length}
           </p>
           <h1 className="text-lg font-bold text-deep">{PASOS[paso]}</h1>
         </div>
