@@ -161,7 +161,7 @@ export function generarPDFInventario(cliente: Cliente, equipos: Equipo[], areas:
   doc.save(`INVENTARIO DE EQUIPOS MÉDICOS - ${cliente.razon_social}.pdf`);
 }
 
-export function generarPDFCronograma(cliente: Cliente, equipos: Equipo[]) {
+export function generarPDFCronograma(cliente: Cliente, equipos: Equipo[], reportes: Reporte[] = []) {
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
   let y = membrete(doc, "PLAN DE MANTENIMIENTO DE EQUIPOS MÉDICOS", cliente);
   const cols: Col[] = [
@@ -178,20 +178,38 @@ export function generarPDFCronograma(cliente: Cliente, equipos: Equipo[]) {
     { key: "mp", label: "Mtto. prev.", w: 18 },
     { key: "mc", label: "Mtto. corr.", w: 18 },
   ];
-  const rows = equipos.map((e, i) => ({
-    i: String(i + 1),
-    desc: e.descripcion,
-    estado: estadoLabel(e),
-    marca: e.marca || "-",
-    modelo: e.modelo || "-",
-    serie: e.serie || "N/A",
-    activo: e.activo_fijo || "-",
-    actual: e.fecha_ultimo_mantenimiento ?? "-",
-    prox: `${proximo(e) ?? "-"} (${e.periodicidad_sugerida_meses}m)`,
-    cant: "1",
-    mp: "[ X ]",
-    mc: "[   ]",
-  }));
+
+  /** Último reporte ejecutado para el equipo (por id, serie o descripción). */
+  const ultimoReporte = (e: Equipo) =>
+    reportes
+      .filter(
+        (r) =>
+          r.equipo_id === e.id ||
+          (!!e.serie && e.serie !== "N/A" && r.equipo_serie === e.serie) ||
+          (!!e.descripcion && r.equipo_descripcion === e.descripcion),
+      )
+      .sort((a, b) => b.fecha_ejecucion.localeCompare(a.fecha_ejecucion))[0];
+
+  const rows = equipos.map((e, i) => {
+    const rep = ultimoReporte(e);
+    const meses = rep?.periodicidad_meses || e.periodicidad_sugerida_meses;
+    const actual = rep?.fecha_ejecucion ?? e.fecha_ultimo_mantenimiento ?? null;
+    const prox = actual ? addMonths(actual, meses) : proximo(e);
+    return {
+      i: String(i + 1),
+      desc: e.descripcion,
+      estado: estadoLabel(e),
+      marca: e.marca || "-",
+      modelo: e.modelo || "-",
+      serie: e.serie || "N/A",
+      activo: e.activo_fijo || "-",
+      actual: actual ?? "-",
+      prox: `${prox ?? "-"} (${meses}m)`,
+      cant: "1",
+      mp: rep?.servicio_por === "MC" ? "[   ]" : "[ X ]",
+      mc: rep?.servicio_por === "MC" ? "[ X ]" : "[   ]",
+    };
+  });
   y = tabla(doc, cols, rows, y);
   firmas(doc, y);
   doc.save(`PLAN DE MANTENIMIENTO DE EQUIPOS MÉDICOS - ${cliente.razon_social}.pdf`);
