@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import { addMonths, ESTADOS_FINALES, type Area, type Cliente, type Equipo } from "./types";
+import { addMonths, ESTADOS_FINALES, type Area, type Cliente, type Equipo, type Reporte } from "./types";
 
 const M = 10;
 
