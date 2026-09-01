@@ -1,11 +1,26 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CloudOff, CheckCircle2, FileText, Plus, Wrench, Boxes, BellRing, ChevronRight } from "lucide-react";
+import {
+  BellRing,
+  Boxes,
+  CheckCircle2,
+  ChevronRight,
+  CloudOff,
+  FilePlus2,
+  FileText,
+  Layers,
+  Search,
+  Wrench,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { ExportarTrabajos } from "@/components/ExportarTrabajos";
+import { SelectorEstablecimiento } from "@/components/SelectorEstablecimiento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { dbClientes, dbEquipos, dbReportes, uid } from "@/lib/db";
 import { useSesion } from "@/lib/auth";
 import {
@@ -51,6 +66,9 @@ function Dashboard() {
   const [reportes, setReportes] = useState<Reporte[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [equipos, setEquipos] = useState<Equipo[]>([]);
+  const [lote, setLote] = useState(false);
+  const [cantidad, setCantidad] = useState(3);
+  const [clienteLote, setClienteLote] = useState<Cliente | null>(null);
   const { userId, rol, nombre } = useSesion();
 
   const load = useCallback(async () => {
@@ -88,6 +106,30 @@ function Dashboard() {
     navigate({ to: "/reporte/$id", params: { id: r.id } });
   };
 
+  /** Genera N borradores consecutivos con el mismo establecimiento y ciudad. */
+  const crearLote = async () => {
+    const n = Math.min(Math.max(Math.round(cantidad) || 0, 1), 30);
+    if (!clienteLote) {
+      toast.error("Selecciona el establecimiento del lote");
+      return;
+    }
+    const creados: Reporte[] = [];
+    for (let i = 0; i < n; i++) {
+      const r: Reporte = {
+        ...nuevoReporte(uid()),
+        tecnico_id: userId,
+        cliente_id: clienteLote.id,
+        ciudad: clienteLote.ciudad ?? "",
+      };
+      await dbReportes.save(r);
+      creados.push(r);
+    }
+    await load();
+    toast.success(`${n} borradores creados para ${clienteLote.razon_social}`);
+    setLote(false);
+    navigate({ to: "/reporte/$id", params: { id: creados[0]!.id } });
+  };
+
   const stats = [
     { label: "Pendientes de sync", value: pendientes, icon: CloudOff, tone: "bg-warning/15 text-warning-foreground" },
     { label: "Equipos registrados", value: equipos.length, icon: Boxes, tone: "bg-primary/10 text-primary" },
@@ -96,10 +138,83 @@ function Dashboard() {
 
   return (
     <AppShell onSynced={load}>
-      <h1 className="text-xl font-bold text-deep">Panel de control</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Tus reportes se guardan localmente y se sincronizan solos.</p>
+      <h1 className="text-xl font-bold text-deep">
+        Hola{nombre ? `, ${nombre.split(" ")[0]}` : ""}
+      </h1>
+      <p className="mt-1 text-sm text-muted-foreground">¿Qué deseas hacer hoy?</p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <button onClick={crear} className="text-left">
+          <Card className="h-full border-primary/30 bg-primary/5 transition hover:border-primary">
+            <CardContent className="p-4">
+              <FilePlus2 className="size-6 text-primary" />
+              <p className="mt-2 text-sm font-bold text-deep">1. Crear nuevo reporte</p>
+              <p className="mt-1 text-xs text-muted-foreground">Wizard individual paso a paso.</p>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button onClick={() => setLote((v) => !v)} className="text-left">
+          <Card className="h-full border-accent/40 bg-accent/5 transition hover:border-accent">
+            <CardContent className="p-4">
+              <Layers className="size-6 text-accent" />
+              <p className="mt-2 text-sm font-bold text-deep">2. Crear múltiples reportes</p>
+              <p className="mt-1 text-xs text-muted-foreground">Varios equipos del mismo establecimiento.</p>
+            </CardContent>
+          </Card>
+        </button>
+
+        <Link to="/buscar" className="block">
+          <Card className="h-full border-border transition hover:border-primary/50">
+            <CardContent className="p-4">
+              <Search className="size-6 text-deep" />
+              <p className="mt-2 text-sm font-bold text-deep">3. Búsqueda de informes</p>
+              <p className="mt-1 text-xs text-muted-foreground">Por establecimiento, número o fechas.</p>
+            </CardContent>
+          </Card>
+        </Link>
+      </div>
+
+      {lote && (
+        <Card className="mt-3 border-accent/40">
+          <CardContent className="space-y-3 p-4">
+            <div>
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">Establecimiento</Label>
+              <div className="mt-1">
+                <SelectorEstablecimiento
+                  clientes={clientes}
+                  clienteId={clienteLote?.id ?? null}
+                  onSeleccionar={setClienteLote}
+                  onCreado={load}
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">
+                Cantidad de equipos a revisar
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                max={30}
+                value={cantidad}
+                onChange={(e) => setCantidad(Number(e.target.value))}
+                className="mt-1"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={crearLote} className="flex-1">
+                Generar borradores
+              </Button>
+              <Button variant="ghost" onClick={() => setLote(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {stats.map((s) => (
           <Card key={s.label} className="border-border shadow-[var(--shadow-card)]">
             <CardContent className="flex items-center gap-3 p-4">
@@ -144,11 +259,11 @@ function Dashboard() {
         {visibles.length === 0 && (
           <Card className="border-dashed">
             <CardContent className="p-8 text-center text-sm text-muted-foreground">
-              Aún no hay reportes. Crea el primero con el botón “+ Nuevo Reporte”.
+              Aún no hay reportes. Crea el primero con “Crear nuevo reporte”.
             </CardContent>
           </Card>
         )}
-        {visibles.map((r) => (
+        {visibles.slice(0, 20).map((r) => (
           <Link key={r.id} to="/reporte/$id" params={{ id: r.id }} className="block">
             <Card className="border-border transition hover:border-primary/50 hover:shadow-[var(--shadow-card)]">
               <CardContent className="flex items-center gap-3 p-4">
@@ -162,7 +277,7 @@ function Dashboard() {
                   <p className="truncate text-xs text-muted-foreground">
                     {clientes.find((c) => c.id === r.cliente_id)?.razon_social ?? "Sin cliente"} ·{" "}
                     {r.fecha_ejecucion}
-                    {r.numero_secuencial ? ` · N° ${String(r.numero_secuencial).padStart(5, "0")}` : ""}
+                    {r.numero_secuencial ? ` · N° ${String(r.numero_secuencial).padStart(3, "0")}` : ""}
                   </p>
                 </div>
                 <Badge className={`${badgeClase[r.estado]} border-0 text-[10px]`}>{r.estado}</Badge>
@@ -170,14 +285,12 @@ function Dashboard() {
             </Card>
           </Link>
         ))}
+        {visibles.length > 20 && (
+          <Link to="/buscar" className="block text-center text-xs font-semibold text-primary">
+            Ver todos los informes →
+          </Link>
+        )}
       </div>
-
-      <Button
-        onClick={crear}
-        className="fixed bottom-20 right-5 z-40 h-14 rounded-full px-6 text-base font-semibold shadow-[var(--shadow-float)]"
-      >
-        <Plus className="mr-1 size-5" /> Nuevo Reporte
-      </Button>
     </AppShell>
   );
 }
