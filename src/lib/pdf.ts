@@ -252,6 +252,23 @@ export function generarPDF(r: Reporte, ctx: { cliente?: string; area?: string })
     if (filaAlto) y += filaAlto + 14;
   }
 
+  const repuestos = r.repuestos ?? [];
+  if (repuestos.length) {
+    doc.addPage();
+    y = M;
+    title("REPUESTOS REQUERIDOS (SPARE PARTS)");
+    const u = (W - M * 2) / 16;
+    tabla(
+      [
+        { t: "Cant.", w: u * 1.5 },
+        { t: "N° de parte", w: u * 4 },
+        { t: "Descripción", w: u * 6 },
+        { t: "Observaciones", w: u * 4.5 },
+      ],
+      repuestos.map((p) => [String(p.cantidad ?? 1), p.numero_parte, p.descripcion, p.observaciones]),
+    );
+  }
+
   doc.addPage();
   y = M;
   title("8. FIRMAS");

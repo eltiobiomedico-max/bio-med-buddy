@@ -93,7 +93,7 @@ function EstablecimientosPage() {
       return;
     }
     if (tipo === "inventario") generarPDFInventario(c, lista, areas);
-    else generarPDFCronograma(c, lista);
+    else generarPDFCronograma(c, lista, misReportes.filter((r) => r.cliente_id === c.id));
     toast.success(`PDF generado con ${lista.length} equipo(s)`);
   };
 
