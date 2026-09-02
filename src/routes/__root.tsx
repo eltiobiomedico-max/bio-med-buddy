@@ -122,9 +122,28 @@ function RootComponent() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => reg.update())
+        .catch(() => undefined);
     }
+    // Si un chunk quedó obsoleto (deploy nuevo + caché viejo), recarga una sola vez.
+    const onChunkError = (e: PromiseRejectionEvent | ErrorEvent) => {
+      const msg = String((e as PromiseRejectionEvent).reason?.message ?? (e as ErrorEvent).message ?? "");
+      if (/dynamically imported module|Importing a module script failed/i.test(msg)) {
+        if (sessionStorage.getItem("chunk-reload")) return;
+        sessionStorage.setItem("chunk-reload", "1");
+        caches?.keys?.().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).finally(() => location.reload());
+      }
+    };
+    window.addEventListener("unhandledrejection", onChunkError);
+    window.addEventListener("error", onChunkError);
+    return () => {
+      window.removeEventListener("unhandledrejection", onChunkError);
+      window.removeEventListener("error", onChunkError);
+    };
   }, []);
+
 
   return (
     <QueryClientProvider client={queryClient}>
